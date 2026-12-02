@@ -46,5 +46,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("", include("apps.home.urls")),
     path("api/", include("apps.catalog.urls")),
+    path("api/users/", include("apps.users.urls", namespace="users")),
+    
     # path("api/", include("apps.inventory.urls")),
 ]

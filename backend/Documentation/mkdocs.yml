@@ -1,17 +1,25 @@
-site_name: RASHID JERSEY STORE BACKEND DOCUMENTATION
+site_name: Rashid Jersey Store Backend
+docs_dir: docs
+site_dir: ../static/docs
 
 nav:
-  - Home : index.md
-  - Getting Started: 
-    - About: Getting Started/about.md
+  - Home: index.md
+  - Getting Started:
+      - About: Getting Started/about.md
+      - Local Setup: Getting Started/installation.md
+      - Permissions: Getting Started/permissions_matrix.md
+  - Architecture:
+      - Repository Map: Architecture/file_structure.md
+      - Implemented Routes: Architecture/scope.md
+  - Project Management:
+      - Commands: Project Management/code/scripts.md
+      - Users Module: Project Management/application_modules/users.md
+      - Administrator Request Flow: Project Management/code/users.md
+  - Testing:
+      - Suite and Catalog Coverage: Testing/authentication_and_authorisation.md
+      - Authentication: Testing/login_authentication_security_tests.md
+      - Administrator Creation: Testing/user_creation_tests.md
 
-  - Architecture: 
-    - File/ Folder Structures: Architecture/file_structure.md
-    - Project Scope: Architecture/scope.md
-    
-
-  - Project Management: 
-    - Installation Guide: Project Management/installation.
 theme:
   name: material
   palette:
@@ -21,14 +29,12 @@ theme:
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
-
     - scheme: slate
       primary: indigo
       accent: indigo
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
-
   features:
     - navigation.tabs
     - navigation.sections
@@ -37,3 +43,7 @@ theme:
     - content.code.copy
     - search.suggest
     - search.highlight
+
+markdown_extensions:
+  - tables
+  - fenced_code

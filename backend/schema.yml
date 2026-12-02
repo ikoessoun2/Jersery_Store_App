@@ -6,13 +6,23 @@ info:
     API provides endpoints for product catalogues,\n    inventory management, customer
     accounts, and orders.\n    "
 paths:
-  /api/categories/:
+  /:
     get:
-      operationId: categories_list
-      tags:
-      - categories
+      operationId: root_retrieve
       security:
       - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/categories/:
+    get:
+      operationId: api_categories_list
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -23,9 +33,9 @@ paths:
                   $ref: '#/components/schemas/Category'
           description: ''
     post:
-      operationId: categories_create
+      operationId: api_categories_create
       tags:
-      - categories
+      - api
       requestBody:
         content:
           application/json:
@@ -40,6 +50,7 @@ paths:
         required: true
       security:
       - jwtAuth: []
+      - {}
       responses:
         '201':
           content:
@@ -49,7 +60,7 @@ paths:
           description: ''
   /api/categories/{id}/:
     get:
-      operationId: categories_retrieve
+      operationId: api_categories_retrieve
       parameters:
       - in: path
         name: id
@@ -58,9 +69,10 @@ paths:
           pattern: ^\d+$
         required: true
       tags:
-      - categories
+      - api
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -69,7 +81,7 @@ paths:
                 $ref: '#/components/schemas/Category'
           description: ''
     put:
-      operationId: categories_update
+      operationId: api_categories_update
       parameters:
       - in: path
         name: id
@@ -78,7 +90,7 @@ paths:
           pattern: ^\d+$
         required: true
       tags:
-      - categories
+      - api
       requestBody:
         content:
           application/json:
@@ -93,6 +105,7 @@ paths:
         required: true
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -101,7 +114,7 @@ paths:
                 $ref: '#/components/schemas/Category'
           description: ''
     patch:
-      operationId: categories_partial_update
+      operationId: api_categories_partial_update
       parameters:
       - in: path
         name: id
@@ -110,7 +123,7 @@ paths:
           pattern: ^\d+$
         required: true
       tags:
-      - categories
+      - api
       requestBody:
         content:
           application/json:
@@ -124,6 +137,7 @@ paths:
               $ref: '#/components/schemas/PatchedCategoryRequest'
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -132,7 +146,7 @@ paths:
                 $ref: '#/components/schemas/Category'
           description: ''
     delete:
-      operationId: categories_destroy
+      operationId: api_categories_destroy
       parameters:
       - in: path
         name: id
@@ -141,15 +155,16 @@ paths:
           pattern: ^\d+$
         required: true
       tags:
-      - categories
+      - api
       security:
       - jwtAuth: []
+      - {}
       responses:
         '204':
           description: No response body
   /api/product-variants/:
     get:
-      operationId: product_variants_list
+      operationId: api_product_variants_list
       parameters:
       - name: ordering
         required: false
@@ -170,9 +185,10 @@ paths:
         schema:
           type: string
       tags:
-      - product-variants
+      - api
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -181,9 +197,9 @@ paths:
                 $ref: '#/components/schemas/PaginatedProductVariantList'
           description: ''
     post:
-      operationId: product_variants_create
+      operationId: api_product_variants_create
       tags:
-      - product-variants
+      - api
       requestBody:
         content:
           application/json:
@@ -198,6 +214,7 @@ paths:
         required: true
       security:
       - jwtAuth: []
+      - {}
       responses:
         '201':
           content:
@@ -207,7 +224,7 @@ paths:
           description: ''
   /api/product-variants/{id}/:
     get:
-      operationId: product_variants_retrieve
+      operationId: api_product_variants_retrieve
       parameters:
       - in: path
         name: id
@@ -216,9 +233,10 @@ paths:
           pattern: ^\d+$
         required: true
       tags:
-      - product-variants
+      - api
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -227,7 +245,7 @@ paths:
                 $ref: '#/components/schemas/ProductVariant'
           description: ''
     put:
-      operationId: product_variants_update
+      operationId: api_product_variants_update
       parameters:
       - in: path
         name: id
@@ -236,7 +254,7 @@ paths:
           pattern: ^\d+$
         required: true
       tags:
-      - product-variants
+      - api
       requestBody:
         content:
           application/json:
@@ -251,6 +269,7 @@ paths:
         required: true
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -259,7 +278,7 @@ paths:
                 $ref: '#/components/schemas/ProductVariant'
           description: ''
     patch:
-      operationId: product_variants_partial_update
+      operationId: api_product_variants_partial_update
       parameters:
       - in: path
         name: id
@@ -268,7 +287,7 @@ paths:
           pattern: ^\d+$
         required: true
       tags:
-      - product-variants
+      - api
       requestBody:
         content:
           application/json:
@@ -282,6 +301,7 @@ paths:
               $ref: '#/components/schemas/PatchedProductVariantRequest'
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -290,7 +310,7 @@ paths:
                 $ref: '#/components/schemas/ProductVariant'
           description: ''
     delete:
-      operationId: product_variants_destroy
+      operationId: api_product_variants_destroy
       parameters:
       - in: path
         name: id
@@ -299,19 +319,21 @@ paths:
           pattern: ^\d+$
         required: true
       tags:
-      - product-variants
+      - api
       security:
       - jwtAuth: []
+      - {}
       responses:
         '204':
           description: No response body
   /api/products/:
     get:
-      operationId: products_list
+      operationId: api_products_list
       tags:
-      - products
+      - api
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -322,9 +344,9 @@ paths:
                   $ref: '#/components/schemas/Product'
           description: ''
     post:
-      operationId: products_create
+      operationId: api_products_create
       tags:
-      - products
+      - api
       requestBody:
         content:
           application/json:
@@ -339,6 +361,7 @@ paths:
         required: true
       security:
       - jwtAuth: []
+      - {}
       responses:
         '201':
           content:
@@ -348,7 +371,7 @@ paths:
           description: ''
   /api/products/{id}/:
     get:
-      operationId: products_retrieve
+      operationId: api_products_retrieve
       parameters:
       - in: path
         name: id
@@ -357,9 +380,10 @@ paths:
           pattern: ^\d+$
         required: true
       tags:
-      - products
+      - api
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -368,7 +392,7 @@ paths:
                 $ref: '#/components/schemas/Product'
           description: ''
     patch:
-      operationId: products_partial_update
+      operationId: api_products_partial_update
       parameters:
       - in: path
         name: id
@@ -377,7 +401,7 @@ paths:
           pattern: ^\d+$
         required: true
       tags:
-      - products
+      - api
       requestBody:
         content:
           application/json:
@@ -391,6 +415,7 @@ paths:
               $ref: '#/components/schemas/PatchedProductRequest'
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -399,7 +424,7 @@ paths:
                 $ref: '#/components/schemas/Product'
           description: ''
     delete:
-      operationId: products_destroy
+      operationId: api_products_destroy
       parameters:
       - in: path
         name: id
@@ -408,19 +433,21 @@ paths:
           pattern: ^\d+$
         required: true
       tags:
-      - products
+      - api
       security:
       - jwtAuth: []
+      - {}
       responses:
         '204':
           description: No response body
   /api/sizes/:
     get:
-      operationId: sizes_list
+      operationId: api_sizes_list
       tags:
-      - sizes
+      - api
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -431,9 +458,9 @@ paths:
                   $ref: '#/components/schemas/Size'
           description: ''
     post:
-      operationId: sizes_create
+      operationId: api_sizes_create
       tags:
-      - sizes
+      - api
       requestBody:
         content:
           application/json:
@@ -448,6 +475,7 @@ paths:
         required: true
       security:
       - jwtAuth: []
+      - {}
       responses:
         '201':
           content:
@@ -457,7 +485,7 @@ paths:
           description: ''
   /api/sizes/{id}/:
     get:
-      operationId: sizes_retrieve
+      operationId: api_sizes_retrieve
       parameters:
       - in: path
         name: id
@@ -466,9 +494,10 @@ paths:
           pattern: ^\d+$
         required: true
       tags:
-      - sizes
+      - api
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -477,7 +506,7 @@ paths:
                 $ref: '#/components/schemas/Size'
           description: ''
     put:
-      operationId: sizes_update
+      operationId: api_sizes_update
       parameters:
       - in: path
         name: id
@@ -486,7 +515,7 @@ paths:
           pattern: ^\d+$
         required: true
       tags:
-      - sizes
+      - api
       requestBody:
         content:
           application/json:
@@ -501,6 +530,7 @@ paths:
         required: true
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -509,7 +539,7 @@ paths:
                 $ref: '#/components/schemas/Size'
           description: ''
     patch:
-      operationId: sizes_partial_update
+      operationId: api_sizes_partial_update
       parameters:
       - in: path
         name: id
@@ -518,7 +548,7 @@ paths:
           pattern: ^\d+$
         required: true
       tags:
-      - sizes
+      - api
       requestBody:
         content:
           application/json:
@@ -532,6 +562,7 @@ paths:
               $ref: '#/components/schemas/PatchedSizeRequest'
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -540,7 +571,7 @@ paths:
                 $ref: '#/components/schemas/Size'
           description: ''
     delete:
-      operationId: sizes_destroy
+      operationId: api_sizes_destroy
       parameters:
       - in: path
         name: id
@@ -549,14 +580,247 @@ paths:
           pattern: ^\d+$
         required: true
       tags:
-      - sizes
+      - api
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/users/admin/:
+    get:
+      operationId: api_users_admin_list
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Administrator'
+          description: ''
+    post:
+      operationId: create_administrator
+      description: Create a new administrator account.
+      summary: Create administrator
+      tags:
+      - Administrators
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdministratorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdministratorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdministratorRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Administrator'
+          description: ''
+        '400':
+          description: Invalid request data.
+        '401':
+          description: Authentication required.
+        '403':
+          description: Permission denied.
+        '409':
+          description: Administrator already exists.
+        '500':
+          description: Internal server error.
+  /api/users/admin/{id}/:
+    get:
+      operationId: api_users_admin_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Administrator'
+          description: ''
+    put:
+      operationId: api_users_admin_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdministratorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdministratorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdministratorRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Administrator'
+          description: ''
+    patch:
+      operationId: api_users_admin_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdministratorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdministratorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdministratorRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Administrator'
+          description: ''
+    delete:
+      operationId: api_users_admin_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - api
       security:
       - jwtAuth: []
       responses:
         '204':
           description: No response body
+  /official-docs/:
+    get:
+      operationId: official_docs_retrieve
+      tags:
+      - official-docs
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /official-docs/{page}:
+    get:
+      operationId: official_docs_retrieve_2
+      parameters:
+      - in: path
+        name: page
+        schema:
+          type: string
+        required: true
+      tags:
+      - official-docs
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
 components:
   schemas:
+    Administrator:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone_number:
+          type: string
+          maxLength: 20
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+      required:
+      - email
+      - id
+      - phone_number
+    AdministratorRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone_number:
+          type: string
+          minLength: 1
+          maxLength: 20
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 128
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+      required:
+      - email
+      - password
+      - phone_number
     Category:
       type: object
       properties:
@@ -605,6 +869,31 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProductVariant'
+    PatchedAdministratorRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone_number:
+          type: string
+          minLength: 1
+          maxLength: 20
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 128
+        role:
+          $ref: '#/components/schemas/RoleEnum'
     PatchedCategoryRequest:
       type: object
       properties:
@@ -719,6 +1008,14 @@ components:
       required:
       - image
       - product
+    RoleEnum:
+      enum:
+      - CUSTOMER
+      - ADMINISTRATOR
+      type: string
+      description: |-
+        * `CUSTOMER` - Customer
+        * `ADMINISTRATOR` - Administrator
     Size:
       type: object
       properties:

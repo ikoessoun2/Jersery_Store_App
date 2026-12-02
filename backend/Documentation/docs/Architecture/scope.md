@@ -1,50 +1,29 @@
+# Implemented backend scope
 
-## Introduction
+## HTTP routes
 
-This is a backend meant to serve the functionality of a store. In the store there are three users; Administrator(ADMIN), User(USER) and Guest(GUEST). The administrator is responsible for managing the store and items within it. The user is assumed to be a regular customer who wants to frequent the store and the guest is assumed to be making one time stop at the store so the application will not store details about the Guest. 
+| Path | Implemented behavior |
+| --- | --- |
+| `GET /` | Serves the compiled frontend index. |
+| `GET /official-docs/` | Serves the generated documentation and its assets. |
+| `POST /login/` | Checks email and password and issues access and refresh cookies. |
+| `POST /token/refresh/` | Issues a new access cookie and rotates the refresh token. |
+| `POST /token/logout/` | Requires a valid refresh cookie, blacklists its token, and clears both session cookies. |
+| `/api/categories/` | List, retrieve, create, replace, patch, and delete categories. |
+| `/api/products/` | List, retrieve, create, patch, and delete products. |
+| `/api/sizes/` | List, retrieve, create, replace, patch, and delete sizes. |
+| `/api/product-variants/` | List, retrieve, create, replace, patch, and delete variants. |
+| `GET /api/users/admin/` | Confirms administrator access. |
+| `POST /api/users/admin/` | Creates an administrator. |
+| `/admin/` | Django admin site. |
+| `/api/schema/`, `/api/docs/swagger/`, `/api/docs/redoc/` | Generated OpenAPI schema and reference interfaces. |
 
+Catalog list and create actions use the collection URLs above. Retrieve, update, and delete actions use the corresponding detail URL with a resource ID.
 
-**The Developer has come to the conclusion that the below activities are in scope of the behavior of the application.**
-1. ADMIN
-[] Admin should be able to manage products that others will buy.(Create, Update, Read, Delete)
-[] Admin should be able to manage tickets that arrive from orders placed. (Read, Update).
-[] Admin should recieve notifications when orders are placed 
-[] Admin should recieve notifications when a new user registers.
+## Data models and routing boundaries
 
-2. USER
-[] User should be able to place order from inventory. (Read)
-[] User should be able to create a cart and manage cart. (Create, Read, Update, Delete)
-[] User should be able to recieve notifications when they place orders.
-[] User should be able to recieve notifications when their orders have been delivered successfully.
-
-3. GUEST
-[] Guest should be able to place order from inventory but would go the extra mile of filling essential details needed for delivery. (read)
-[] Guest should be able to recieve notifications when they place orders.
-[] Guest should be able to recieve notifications when their orders have been delivered successfully.
-
-4. SYSTEM
-[] system should be able to create tickets when orders are placed.
-[] system should be able to manage inventory when orders are placed.
-[] system should be able to notify users, admins, guests when orders are delivered and created.
-[] system should be able to autofill users details on order form when they create orders.
-[] system should be able to log essential business actions that mutate db.
-[] system should be able to log errors for up to two days.
-
-**The Developer has concluded that the following are out of scope.**
-1. Payments.
-2. Caching.
-3. Shipping tracking.
-
-
-
-**Authentication**
-- Use JWT token authentication.
-- use cookies.
-
-**Database**
-- PostgreSql
-
-**Interface**
-- React (Typescript)
-- Vite
-
+- Products belong to categories. Categories and products use a soft-delete flag. A category with associated products cannot be deleted through the catalog service.
+- A variant has a unique SKU and a price. The database allows one variant per product and size pair.
+- Product images have a database constraint allowing at most one primary image per product. The image viewset is defined without a router registration.
+- Inventory tracks quantity per variant through a one-to-one relationship. The inventory URL include is disabled.
+- The router generates administrator detail routes. Their retrieve, update, and delete handlers are incomplete. The implemented administrator behaviors are the collection-level access check and creation.
