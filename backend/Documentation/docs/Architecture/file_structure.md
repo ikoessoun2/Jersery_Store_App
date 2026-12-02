@@ -7,7 +7,7 @@
 | `backend/settings/` | Shared configuration and local and production settings modules. |
 | `apps/home/` | Frontend and docs entry points, login, refresh, logout, and cookie authentication. |
 | `apps/catalog/` | Catalog models, serializers, services, repositories, API routes, and tests. |
-| `apps/users/` | Custom user model, role permissions, administrator endpoints, and tests. |
+| `apps/users/` | Custom user model, role permissions, administrator and customer management, password recovery, profiles, and tests. |
 | `apps/inventory/` | Variant inventory model and migration. |
 | `schema.yml` | Checked-in OpenAPI schema. |
 | `Documentation/docs/` | Authoring source for this site. |

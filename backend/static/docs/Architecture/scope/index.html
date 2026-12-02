@@ -12,7 +12,7 @@
         <link rel="prev" href="../file_structure/">
       
       
-        <link rel="next" href="../../Project%20Management/code/scripts/">
+        <link rel="next" href="../../reference/guide/">
       
       
         
@@ -252,7 +252,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="../file_structure/" class="md-tabs__link">
+        <a href="../system/" class="md-tabs__link">
           
   
   
@@ -272,11 +272,31 @@
     
     
       <li class="md-tabs__item">
+        <a href="../../reference/guide/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
         <a href="../../Project%20Management/code/scripts/" class="md-tabs__link">
           
   
   
-  Project Management
+  Implementation Notes
 
         </a>
       </li>
@@ -573,6 +593,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catalog and Inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../file_structure/" class="md-nav__link">
         
   
@@ -730,7 +806,7 @@
   <span class="md-ellipsis">
     
   
-    Project Management
+    API Reference
   
 
     
@@ -746,7 +822,96 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Project Management
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API and Session Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation Notes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Implementation Notes
   
 
           </label>
@@ -822,7 +987,7 @@
   <span class="md-ellipsis">
     
   
-    Administrator Request Flow
+    Account Management Request Flow
   
 
     
@@ -865,10 +1030,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
             
   
   
@@ -886,8 +1051,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -967,7 +1132,63 @@
   <span class="md-ellipsis">
     
   
-    Administrator Creation
+    User Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Testing/session_acceptance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Session and Profile Acceptance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Testing/permission_acceptance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Permissions Acceptance
   
 
     
@@ -1080,6 +1301,18 @@
 <td>Issues a new access cookie and rotates the refresh token.</td>
 </tr>
 <tr>
+<td><code>POST /password-reset/</code></td>
+<td>Acknowledge a reset request and send a token to an eligible account.</td>
+</tr>
+<tr>
+<td><code>POST /password-reset/confirm/</code></td>
+<td>Validate a reset token and replace the password.</td>
+</tr>
+<tr>
+<td><code>GET /api/users/me/</code></td>
+<td>Return the profile of the account identified by the access cookie.</td>
+</tr>
+<tr>
 <td><code>POST /token/logout/</code></td>
 <td>Requires a valid refresh cookie, blacklists its token, and clears both session cookies.</td>
 </tr>
@@ -1100,12 +1333,16 @@
 <td>List, retrieve, create, replace, patch, and delete variants.</td>
 </tr>
 <tr>
-<td><code>GET /api/users/admin/</code></td>
-<td>Confirms administrator access.</td>
+<td><code>/api/users/admin/</code></td>
+<td>Administrators can list and create administrator accounts.</td>
 </tr>
 <tr>
-<td><code>POST /api/users/admin/</code></td>
-<td>Creates an administrator.</td>
+<td><code>/api/users/customer/</code></td>
+<td>Administrators can list and create customer accounts.</td>
+</tr>
+<tr>
+<td><code>GET</code>, <code>PATCH</code> on <code>/api/users/admin/{id}/</code> and <code>/api/users/customer/{id}/</code></td>
+<td>Retrieve an account, update contact details, or set its activation state.</td>
 </tr>
 <tr>
 <td><code>/admin/</code></td>
@@ -1124,7 +1361,7 @@
 <li>A variant has a unique SKU and a price. The database allows one variant per product and size pair.</li>
 <li>Product images have a database constraint allowing at most one primary image per product. The image viewset is defined without a router registration.</li>
 <li>Inventory tracks quantity per variant through a one-to-one relationship. The inventory URL include is disabled.</li>
-<li>The router generates administrator detail routes. Their retrieve, update, and delete handlers are incomplete. The implemented administrator behaviors are the collection-level access check and creation.</li>
+<li>An account ID resolves only in the collection that matches its role. Deactivation keeps the account in storage and blocks existing access cookies, refresh requests, and new logins while the account is inactive.</li>
 </ul>
 
 

@@ -1,7 +1,16 @@
-from rest_framework.test import APITestCase
+"""API regressions and write-permission acceptance tests for the catalog."""
+
+from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.urls import reverse
 from rest_framework import status
-from .models import Category, Product, Size
+from rest_framework.test import APIClient, APITestCase
+
+from .models import Category, Product, ProductVariant, Size
+
+
+User = get_user_model()
+
 
 class CategoryManagementTests(APITestCase):
     def setUp(self):
@@ -421,3 +430,103 @@ class SizeManagementTests(APITestCase):
         self.size.refresh_from_db()
         self.assertEqual(self.size.name, "Small")
 
+class CatalogWritePermissionTests(APITestCase):
+    """Exercise each mounted catalog mutation with guest, customer, and administrator sessions."""
+
+    password = "Catalog-permission-31!June"
+
+    @classmethod
+    def setUpTestData(cls):
+        """Prepare valid targets and relationships without blocking any intended deletes."""
+        cls.administrator = cls.create_account("admin", "+233241234521", User.Role.ADMINISTRATOR)
+        cls.customer = cls.create_account("customer", "+233241234522", User.Role.CUSTOMER)
+        cls.category = Category.objects.create(name="Standalone")
+        parent = Category.objects.create(name="Jerseys")
+        cls.product = Product.objects.create(category=parent, name="Home", description="Blue")
+        other = Product.objects.create(category=parent, name="Away", description="White")
+        cls.size = Size.objects.create(name="Unused")
+        variant_size = Size.objects.create(name="Medium")
+        cls.variant = ProductVariant.objects.create(
+            product=other, size=variant_size, sku="AWAY-M", price="49.00",
+        )
+        cls.product_payload = {"category": parent.pk, "name": "New home", "description": "New"}
+        cls.variant_payload = {
+            "product": other.pk, "size": cls.size.pk, "sku": "NEW-SKU", "price": "50.00",
+        }
+
+    @classmethod
+    def create_account(cls, name, phone, role):
+        """Create a verified account with role-specific permissions and a usable password."""
+        return User.objects.create_user(
+            email=f"{name}@example.test", phone_number=phone,
+            password=cls.password, role=role, email_is_verified=True,
+        )
+
+    def signed_in_client(self, account):
+        """Return an HTTP client authenticated by the normal cookie login flow."""
+        client = APIClient(raise_request_exception=False)
+        response = client.post(
+            "/login/", {"email": account.email, "password": self.password}, format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("access_token", client.cookies)
+        return client
+
+    def writes(self):
+        """Yield the same valid requests and success statuses for all three caller types.
+
+        The table follows mounted methods. Size deletion and some variant
+        methods also have implementation gaps that the administrator run exposes.
+        """
+        for resource, target, payload, can_replace in (
+            ("categories", self.category, {"name": "New category", "description": "Updated"}, True),
+            ("products", self.product, self.product_payload, False),
+            ("sizes", self.size, {"name": "New size"}, True),
+            ("product-variants", self.variant, self.variant_payload, True),
+        ):
+            collection = f"/api/{resource}/"
+            detail = f"{collection}{target.pk}/"
+            yield "post", collection, payload, status.HTTP_201_CREATED
+            if can_replace:
+                yield "put", detail, payload, status.HTTP_200_OK
+            yield "patch", detail, payload, status.HTTP_200_OK
+            yield "delete", detail, {}, status.HTTP_204_NO_CONTENT
+
+    def catalog_snapshot(self):
+        """Return persisted catalog rows for detecting writes or deletes after a request."""
+        return [
+            list(model.objects.order_by("pk").values())
+            for model in (Category, Product, Size, ProductVariant)
+        ]
+
+    def assert_catalog_writes(self, client, denial=None):
+        """Evaluate each request on the same fixtures and roll back its changes."""
+        for action, url, payload, success in self.writes():
+            with self.subTest(action=action, url=url), transaction.atomic():
+                before = self.catalog_snapshot()
+                response = getattr(client, action)(url, payload, format="json")
+                after = self.catalog_snapshot()
+                # Keep each case independent even when the current endpoint permits a write.
+                transaction.set_rollback(True)
+                if denial is None:
+                    self.assertEqual(response.status_code, success)
+                    self.assertNotEqual(after, before)
+                else:
+                    self.assertEqual(after, before)
+                    self.assertEqual(response.status_code, denial)
+
+    def test_W3_04_administrator_can_write_catalog(self):
+        """W3-04. Administrator mutations return success and persist a catalog change."""
+        self.assert_catalog_writes(self.signed_in_client(self.administrator))
+
+    def test_W3_04_guest_cannot_write_catalog(self):
+        """W3-04. Anonymous catalog mutations return 401 and leave the catalog unchanged."""
+        self.assert_catalog_writes(
+            APIClient(raise_request_exception=False), status.HTTP_401_UNAUTHORIZED
+        )
+
+    def test_W3_04_customer_cannot_write_catalog(self):
+        """W3-04. Authenticated customer mutations return 403 without changing catalog data."""
+        self.assert_catalog_writes(
+            self.signed_in_client(self.customer), status.HTTP_403_FORBIDDEN
+        )

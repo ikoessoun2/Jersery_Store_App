@@ -9,7 +9,7 @@ Run Django commands from `backend/` with the virtual environment active.
 | `python manage.py test --noinput` | Run the backend suite. |
 | `python manage.py runserver` | Start Django's development server. |
 | `python manage.py spectacular --validate` | Generate and validate the OpenAPI schema. |
-| `python manage.py spectacular --file schema.yml` | Regenerate the checked-in schema. |
+| `python manage.py spectacular --file schema.yml` | Generate raw schema output. Use a temporary file when comparing it with the reviewed contract. |
 
 ## Build the documentation
 

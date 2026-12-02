@@ -250,7 +250,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../Architecture/file_structure/" class="md-tabs__link">
+        <a href="../../Architecture/system/" class="md-tabs__link">
           
   
   
@@ -270,11 +270,31 @@
     
     
       <li class="md-tabs__item">
+        <a href="../../reference/guide/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
         <a href="../../Project%20Management/code/scripts/" class="md-tabs__link">
           
   
   
-  Project Management
+  Implementation Notes
 
         </a>
       </li>
@@ -570,6 +590,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../Architecture/system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Architecture/catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catalog and Inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../Architecture/file_structure/" class="md-nav__link">
         
   
@@ -658,7 +734,7 @@
   <span class="md-ellipsis">
     
   
-    Project Management
+    API Reference
   
 
     
@@ -674,7 +750,96 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Project Management
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API and Session Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation Notes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Implementation Notes
   
 
           </label>
@@ -750,7 +915,7 @@
   <span class="md-ellipsis">
     
   
-    Administrator Request Flow
+    Account Management Request Flow
   
 
     
@@ -796,10 +961,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -817,8 +982,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -956,7 +1121,63 @@
   <span class="md-ellipsis">
     
   
-    Administrator Creation
+    User Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../session_acceptance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Session and Profile Acceptance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../permission_acceptance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Permissions Acceptance
   
 
     
@@ -1057,7 +1278,7 @@
 <tr>
 <td>Access-cookie authentication</td>
 <td style="text-align: right;">8</td>
-<td>The administrator access-check route accepts a valid administrator access cookie. It rejects missing, invalid, expired, malformed, tampered, and wrong-type tokens, as well as access after account deactivation.</td>
+<td>The administrator collection route accepts a valid administrator access cookie. It rejects missing, invalid, expired, malformed, tampered, and wrong-type tokens, as well as access after account deactivation.</td>
 </tr>
 <tr>
 <td>Refresh</td>

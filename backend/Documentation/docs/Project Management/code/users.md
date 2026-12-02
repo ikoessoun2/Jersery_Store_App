@@ -1,7 +1,9 @@
-# Administrator request flow
+# Account management request flow
 
-The router in `apps/users/urls.py` dispatches administrator requests to `AdminUserViewSet`. The view requires authentication and the administrator role.
+The router dispatches administrator and customer management to `AdminUserViewSet` and `CustomerUserViewSet`. Both require the administrator role. Their shared queryset filters by the route's role before resolving account IDs.
 
-For account creation, `AdministratorSerializer` validates incoming fields. `UserService` applies password and phone validation, then `UserRepository` calls the custom user manager to create the account. The serializer returns administrator data with the password omitted.
+`AccountCreateSerializer` validates creation input. `UserService` applies password and phone validation, and `UserRepository` creates the account through the custom manager with a hashed password and the role chosen by the route.
 
-See [administrator creation tests](../../Testing/user_creation_tests.md) for the response cases asserted by the suite.
+`AccountUpdateSerializer` accepts partial contact and activation changes. The repository writes the submitted fields in a transaction and converts duplicate email or phone number violations into conflicts. `AccountSerializer` returns the stored account data without credentials.
+
+See the [user management tests](../../Testing/user_creation_tests.md) for account management scenarios.

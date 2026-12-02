@@ -22,6 +22,8 @@ from drf_spectacular.views import (
     SpectacularRedocView,
 )
 
+from apps.users.urls import password_reset_urlpatterns
+
 urlpatterns = [
 
     # API Documentation
@@ -45,6 +47,7 @@ urlpatterns = [
 
     path('admin/', admin.site.urls),
     path("", include("apps.home.urls")),
+    path("", include(password_reset_urlpatterns)),
     path("api/", include("apps.catalog.urls")),
     path("api/users/", include("apps.users.urls", namespace="users")),
     

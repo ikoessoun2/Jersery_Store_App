@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jersey Store API reference</title>
+  <link rel="stylesheet" href="/static/drf_spectacular_sidecar/swagger-ui-dist/swagger-ui.css">
+</head>
+<body>
+  <nav aria-label="Documentation"><a href="./guide/">API and session guide</a></nav>
+  <main id="swagger-ui"></main>
+  <script src="/static/drf_spectacular_sidecar/swagger-ui-dist/swagger-ui-bundle.js"></script>
+  <script>
+    // Load the reviewed contract on the API's origin for cookie-based requests.
+    SwaggerUIBundle({
+      url: "./openapi.yml",
+      dom_id: "#swagger-ui",
+      deepLinking: true,
+      validatorUrl: null
+    });
+  </script>
+</body>
+</html>

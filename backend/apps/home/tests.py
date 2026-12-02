@@ -1,15 +1,19 @@
+"""API tests for cookie authentication, account profiles, and password reset."""
 
-from django.contrib.auth import get_user_model
-from django.urls import reverse
-from django.conf import settings
-
-from rest_framework import status
-from rest_framework.test import APITestCase
-
+import re
 from datetime import timedelta
-from rest_framework_simplejwt.tokens import AccessToken
-from django.utils import timezone
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.contrib.auth.tokens import default_token_generator
+from django.core import mail
+from django.test import override_settings
+from django.urls import reverse
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.test import APIClient, APITestCase
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 User = get_user_model()
@@ -1094,3 +1098,183 @@ class TestLogoutAuthentication(APITestCase):
             response.status_code,
             status.HTTP_401_UNAUTHORIZED,
         )
+
+class AccountSessionAcceptanceTests(APITestCase):
+    """Cover developer-plan cases W2-01 and W2-03 through W2-06.
+
+    Use HTTP requests with the normal cookie flow. The reset tests only read
+    links delivered to the Django test outbox, as a user would from their inbox.
+    """
+
+    password = "Original-login-47!March"
+    replacement = "Replacement-login-95!August"
+    profile_url = "/api/users/me/"
+    reset_url = "/password-reset/"
+    confirm_url = "/password-reset/confirm/"
+
+    @classmethod
+    def setUpTestData(cls):
+        """Create active, verified accounts with distinct identities for each role."""
+        cls.accounts = [
+            User.objects.create_user(
+                email=email,
+                password=cls.password,
+                phone_number=phone,
+                first_name=name,
+                last_name="Session",
+                role=role,
+                email_is_verified=True,
+            )
+            for email, phone, name, role in (
+                ("admin@example.com", "+233241234501", "Admin", User.Role.ADMINISTRATOR),
+                ("customer@example.com", "+233241234502", "Customer", User.Role.CUSTOMER),
+            )
+        ]
+
+    def login(self, client, account, password):
+        """Submit credentials on the given client and return the HTTP response."""
+        return client.post(
+            reverse("login"), {"email": account.email, "password": password}, format="json"
+        )
+
+    def request_reset(self, email):
+        """Request a reset without an authenticated session."""
+        return APIClient().post(self.reset_url, {"email": email}, format="json")
+
+    def reset_credentials(self, account):
+        """Read the account ID and token from the newly delivered reset link."""
+        previous_count = len(mail.outbox)
+        response = self.request_reset(account.email)
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertEqual(len(mail.outbox), previous_count + 1)
+        message = mail.outbox[-1]
+        self.assertEqual(message.to, [account.email])
+        for link in re.findall(r"https?://[^\s<>]+", message.body):
+            query = parse_qs(urlsplit(link).query)
+            if "uid" in query and "token" in query:
+                return {"uid": query["uid"][0], "token": query["token"][0]}
+        self.fail("Reset email did not include a link with uid and token query parameters.")
+
+    def confirm_reset(self, credentials, password):
+        """Submit the delivered credentials and replacement password as an anonymous user."""
+        return APIClient().post(
+            self.confirm_url, {**credentials, "new_password": password}, format="json"
+        )
+
+    def test_W2_01_login_issues_cookies_for_both_roles(self):
+        """W2-01. Verified administrators and customers both receive session cookies."""
+        for account in self.accounts:
+            with self.subTest(role=account.role):
+                response = self.login(APIClient(), account, self.password)
+                self.assertEqual(response.status_code, status.HTTP_200_OK)
+                for name in ("access_token", "refresh_token"):
+                    self.assertTrue(response.cookies[name].value)
+                    self.assertTrue(response.cookies[name]["httponly"])
+
+    def test_W2_03_reset_request_does_not_disclose_account_existence(self):
+        """W2-03. Return the same response for known and unknown addresses.
+
+        The outbox should contain exactly one message addressed to the known
+        account after both requests.
+        """
+        account = self.accounts[1]
+        previous_count = len(mail.outbox)
+        known = self.request_reset(account.email)
+        unknown = self.request_reset("unregistered@example.com")
+
+        self.assertEqual(known.status_code, status.HTTP_202_ACCEPTED)
+        self.assertEqual(unknown.status_code, known.status_code)
+        self.assertEqual(unknown.json(), known.json())
+        self.assertEqual(len(mail.outbox), previous_count + 1)
+        self.assertEqual(mail.outbox[-1].to, [account.email])
+
+    def test_W2_04_valid_reset_changes_password_for_both_roles(self):
+        """W2-04. A delivered token replaces the password and rejects the old login."""
+        for account in self.accounts:
+            with self.subTest(role=account.role):
+                credentials = self.reset_credentials(account)
+                response = self.confirm_reset(credentials, self.replacement)
+
+                self.assertEqual(response.status_code, status.HTTP_200_OK)
+                account.refresh_from_db()
+                self.assertTrue(account.check_password(self.replacement))
+                self.assertNotEqual(account.password, self.replacement)
+                self.assertEqual(
+                    self.login(APIClient(), account, self.password).status_code,
+                    status.HTTP_401_UNAUTHORIZED,
+                )
+                self.assertEqual(
+                    self.login(APIClient(), account, self.replacement).status_code,
+                    status.HTTP_200_OK,
+                )
+
+    def test_W2_05_invalid_token_preserves_password(self):
+        """W2-05. An invalid token returns 400 and leaves the original hash intact."""
+        account = self.accounts[1]
+        credentials = self.reset_credentials(account)
+        original_hash = account.password
+        response = self.confirm_reset({**credentials, "token": "invalid"}, self.replacement)
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        account.refresh_from_db()
+        self.assertEqual(account.password, original_hash)
+
+    @override_settings(PASSWORD_RESET_TIMEOUT=0)
+    def test_W2_05_expired_token_preserves_password(self):
+        """W2-05. Simulate time passing after email delivery and reject the expired token."""
+        account = self.accounts[1]
+        credentials = self.reset_credentials(account)
+        original_hash = account.password
+        # Advance the Django reset-token clock without sleeping during the suite.
+        with patch.object(
+            default_token_generator, "_now",
+            return_value=default_token_generator._now() + timedelta(seconds=5),
+        ):
+            response = self.confirm_reset(credentials, self.replacement)
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        account.refresh_from_db()
+        self.assertEqual(account.password, original_hash)
+
+    def test_W2_05_consumed_token_cannot_replace_password_again(self):
+        """W2-05. Reuse of a successfully redeemed token returns 400."""
+        account = self.accounts[1]
+        credentials = self.reset_credentials(account)
+        first = self.confirm_reset(credentials, self.replacement)
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+
+        account.refresh_from_db()
+        updated_hash = account.password
+        replay = self.confirm_reset(credentials, self.password)
+        self.assertEqual(replay.status_code, status.HTTP_400_BAD_REQUEST)
+        account.refresh_from_db()
+        self.assertEqual(account.password, updated_hash)
+
+    def test_W2_05_invalid_replacement_preserves_password(self):
+        """W2-05. A weak replacement returns 400 and leaves the original hash intact."""
+        account = self.accounts[1]
+        credentials = self.reset_credentials(account)
+        original_hash = account.password
+        response = self.confirm_reset(credentials, "123")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        account.refresh_from_db()
+        self.assertEqual(account.password, original_hash)
+
+    def test_W2_06_profile_returns_only_the_signed_in_account(self):
+        """W2-06. Each role can read its own identity without credentials or peer data."""
+        for account, other in (self.accounts, reversed(self.accounts)):
+            with self.subTest(role=account.role):
+                client = APIClient()
+                self.assertEqual(self.login(client, account, self.password).status_code, 200)
+                response = client.get(self.profile_url)
+
+                self.assertEqual(response.status_code, status.HTTP_200_OK)
+                data = response.json()
+                self.assertEqual(data["id"], account.pk)
+                self.assertEqual(data["email"], account.email)
+                self.assertEqual(data["role"], account.role)
+                for field in ("password", "access_token", "refresh_token"):
+                    self.assertNotIn(field, data)
+                self.assertNotContains(response, other.email)
+                self.assertNotContains(response, other.phone_number)

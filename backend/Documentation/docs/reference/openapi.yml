@@ -1,0 +1,1638 @@
+openapi: 3.0.3
+info:
+  title: Jersey Store API
+  version: 1.0.0
+  description: Current catalog, cookie sessions, and administrator-managed accounts.
+paths:
+  /:
+    get:
+      operationId: root_retrieve
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          description: Serve the compiled frontend
+          content:
+            text/html:
+              schema:
+                type: string
+        '500':
+          description: The compiled index could not be opened.
+      summary: Serve the compiled frontend
+      tags:
+      - Site
+  /api/categories/:
+    get:
+      operationId: api_categories_list
+      tags:
+      - Catalog
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+        '401':
+          description: A supplied access cookie was rejected.
+      summary: List categories
+      description: The catalog viewset allows unauthenticated reads and writes.
+    post:
+      operationId: api_categories_create
+      tags:
+      - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+        '401':
+          description: A supplied access cookie was rejected.
+        '409':
+          description: Duplicate name or another failure handled by category creation.
+      summary: Create category
+      description: The catalog viewset allows unauthenticated reads and writes.
+  /api/categories/{id}/:
+    get:
+      operationId: api_categories_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Catalog
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+        '401':
+          description: A supplied access cookie was rejected.
+        '404':
+          description: Resource missing.
+      summary: Retrieve category
+      description: The catalog viewset allows unauthenticated reads and writes.
+    put:
+      operationId: api_categories_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+        '401':
+          description: A supplied access cookie was rejected.
+        '404':
+          description: Resource missing.
+        '400':
+          description: Request fields or referenced resources are invalid.
+      summary: Replace category
+      description: The catalog viewset allows unauthenticated reads and writes.
+    patch:
+      operationId: api_categories_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryRequest'
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+        '401':
+          description: A supplied access cookie was rejected.
+        '404':
+          description: Resource missing.
+        '400':
+          description: Request fields or referenced resources are invalid.
+        '500':
+          description: An omitted stored field can trigger a database error.
+      summary: Update category
+      description: The catalog viewset allows unauthenticated reads and writes.
+    delete:
+      operationId: api_categories_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Catalog
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+        '401':
+          description: A supplied access cookie was rejected.
+        '404':
+          description: Resource missing.
+        '409':
+          description: A product references this category.
+      summary: Delete category
+      description: The catalog viewset allows unauthenticated reads and writes.
+  /api/product-variants/:
+    get:
+      operationId: api_product_variants_list
+      tags:
+      - Catalog
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          description: Unpaginated results using the current serializer.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductVariant'
+        '401':
+          description: A supplied access cookie was rejected.
+        '500':
+          description: The serializer can fail when reading image fields from stored
+            variants.
+      summary: List product variants
+      description: The catalog viewset allows unauthenticated reads and writes. The
+        current serializer exposes image fields instead of the variant fields.
+    post:
+      operationId: api_product_variants_create
+      tags:
+      - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductVariantRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductVariantRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductVariantRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '401':
+          description: A supplied access cookie was rejected.
+        '400':
+          description: Request fields or referenced resources are invalid.
+        '500':
+          description: The write action expects fields omitted by the serializer.
+      summary: Create product variant
+      description: The catalog viewset allows unauthenticated reads and writes. The
+        current serializer exposes image fields instead of the variant fields.
+  /api/product-variants/{id}/:
+    get:
+      operationId: api_product_variants_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Catalog
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductVariant'
+          description: ''
+        '401':
+          description: A supplied access cookie was rejected.
+        '404':
+          description: Variant missing.
+        '500':
+          description: The serializer can fail when reading image fields from stored
+            variants.
+      summary: Retrieve product variant
+      description: The catalog viewset allows unauthenticated reads and writes. The
+        current serializer exposes image fields instead of the variant fields.
+    put:
+      operationId: api_product_variants_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductVariantRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductVariantRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductVariantRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '401':
+          description: A supplied access cookie was rejected.
+        '400':
+          description: Request fields or referenced resources are invalid.
+        '500':
+          description: The write action expects fields omitted by the serializer.
+      summary: Replace product variant
+      description: The catalog viewset allows unauthenticated reads and writes. The
+        current serializer exposes image fields instead of the variant fields.
+    patch:
+      operationId: api_product_variants_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProductVariantRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProductVariantRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProductVariantRequest'
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductVariant'
+          description: ''
+        '401':
+          description: A supplied access cookie was rejected.
+        '400':
+          description: Invalid fields or missing variant.
+        '500':
+          description: The serializer can fail when reading image fields from stored
+            variants.
+      summary: Update product variant
+      description: The catalog viewset allows unauthenticated reads and writes. The
+        current serializer exposes image fields instead of the variant fields.
+    delete:
+      operationId: api_product_variants_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Catalog
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+        '401':
+          description: A supplied access cookie was rejected.
+        '404':
+          description: Variant missing.
+        '500':
+          description: An inventory record can prevent deletion.
+      summary: Delete product variant
+      description: The catalog viewset allows unauthenticated reads and writes.
+  /api/products/:
+    get:
+      operationId: api_products_list
+      tags:
+      - Catalog
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+          description: ''
+        '401':
+          description: A supplied access cookie was rejected.
+        '404':
+          description: No non-deleted products exist.
+      summary: List products
+      description: The catalog viewset allows unauthenticated reads and writes.
+    post:
+      operationId: api_products_create
+      tags:
+      - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '401':
+          description: A supplied access cookie was rejected.
+        '400':
+          description: Request fields or referenced resources are invalid.
+        '404':
+          description: The referenced category is unavailable.
+      summary: Create product
+      description: The catalog viewset allows unauthenticated reads and writes.
+  /api/products/{id}/:
+    get:
+      operationId: api_products_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Catalog
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '401':
+          description: A supplied access cookie was rejected.
+        '404':
+          description: Resource missing.
+      summary: Retrieve product
+      description: The catalog viewset allows unauthenticated reads and writes.
+    patch:
+      operationId: api_products_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProductRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProductRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProductRequest'
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '401':
+          description: A supplied access cookie was rejected.
+        '404':
+          description: Resource missing.
+        '400':
+          description: Request fields or referenced resources are invalid.
+        '409':
+          description: Another product uses this name.
+      summary: Update product
+      description: The catalog viewset allows unauthenticated reads and writes.
+    delete:
+      operationId: api_products_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Catalog
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+        '401':
+          description: A supplied access cookie was rejected.
+        '404':
+          description: Resource missing.
+      summary: Delete product
+      description: The catalog viewset allows unauthenticated reads and writes.
+  /api/sizes/:
+    get:
+      operationId: api_sizes_list
+      tags:
+      - Catalog
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Size'
+          description: ''
+        '401':
+          description: A supplied access cookie was rejected.
+      summary: List sizes
+      description: The catalog viewset allows unauthenticated reads and writes.
+    post:
+      operationId: api_sizes_create
+      tags:
+      - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SizeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SizeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SizeRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Size'
+          description: ''
+        '401':
+          description: A supplied access cookie was rejected.
+        '400':
+          description: Request fields or referenced resources are invalid.
+        '409':
+          description: A conflicting size name was detected by the service.
+      summary: Create size
+      description: The catalog viewset allows unauthenticated reads and writes.
+  /api/sizes/{id}/:
+    get:
+      operationId: api_sizes_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Catalog
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Size'
+          description: ''
+        '401':
+          description: A supplied access cookie was rejected.
+        '404':
+          description: Resource missing.
+      summary: Retrieve size
+      description: The catalog viewset allows unauthenticated reads and writes.
+    put:
+      operationId: api_sizes_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SizeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SizeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SizeRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Size'
+          description: ''
+        '401':
+          description: A supplied access cookie was rejected.
+        '404':
+          description: Resource missing.
+        '400':
+          description: Request fields or referenced resources are invalid.
+        '409':
+          description: A conflicting size name was detected by the service.
+      summary: Replace size
+      description: The catalog viewset allows unauthenticated reads and writes.
+    patch:
+      operationId: api_sizes_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSizeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSizeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSizeRequest'
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Size'
+          description: ''
+        '401':
+          description: A supplied access cookie was rejected.
+        '404':
+          description: Resource missing.
+        '400':
+          description: Request fields or referenced resources are invalid.
+        '409':
+          description: A conflicting size name was detected by the service.
+      summary: Update size
+      description: The catalog viewset allows unauthenticated reads and writes.
+    delete:
+      operationId: api_sizes_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Catalog
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '401':
+          description: A supplied access cookie was rejected.
+        '500':
+          description: The current view references a missing service method.
+      summary: Delete size
+      description: The catalog viewset allows unauthenticated reads and writes.
+  /api/users/admin/:
+    get:
+      operationId: api_users_admin_list
+      description: Requires an administrator access cookie. Operates on administrator
+        accounts only. Manage administrator accounts and preserve the administrator
+        creation path.
+      summary: List accounts in this role
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - Administrator accounts
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAccountList'
+          description: ''
+        '401':
+          description: A valid access cookie is required.
+        '403':
+          description: The authenticated account must be an administrator.
+    post:
+      operationId: api_users_admin_create
+      description: Requires an administrator access cookie. Operates on administrator
+        accounts only. Validate the submitted details and return the created account
+        without its password.
+      summary: Create an account in this role
+      tags:
+      - Administrator accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AccountCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AccountCreateRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          description: ''
+        '400':
+          description: One or more submitted fields are invalid.
+        '409':
+          description: An account already uses this email or phone number.
+        '500':
+          description: Account creation failed.
+        '401':
+          description: A valid access cookie is required.
+        '403':
+          description: The authenticated account must be an administrator.
+  /api/users/admin/{id}/:
+    get:
+      operationId: api_users_admin_retrieve
+      description: Requires an administrator access cookie. Operates on administrator
+        accounts only. Manage administrator accounts and preserve the administrator
+        creation path.
+      summary: Retrieve an account in this role
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - Administrator accounts
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          description: ''
+        '404':
+          description: No account with this ID belongs to this collection.
+        '401':
+          description: A valid access cookie is required.
+        '403':
+          description: The authenticated account must be an administrator.
+    patch:
+      operationId: api_users_admin_partial_update
+      description: Requires an administrator access cookie. Operates on administrator
+        accounts only. Set is_active to false to deactivate the account and deny further
+        login, access, and refresh.
+      summary: Update contact details or activation state
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - Administrator accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAccountUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAccountUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAccountUpdateRequest'
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          description: ''
+        '400':
+          description: One or more submitted fields are invalid.
+        '404':
+          description: No account with this ID belongs to this collection.
+        '409':
+          description: An account already uses this email or phone number.
+        '401':
+          description: A valid access cookie is required.
+        '403':
+          description: The authenticated account must be an administrator.
+  /api/users/customer/:
+    get:
+      operationId: api_users_customer_list
+      description: Requires an administrator access cookie. Operates on customer accounts
+        only. Allow administrators to manage customer accounts.
+      summary: List accounts in this role
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - Customer accounts
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAccountList'
+          description: ''
+        '401':
+          description: A valid access cookie is required.
+        '403':
+          description: The authenticated account must be an administrator.
+    post:
+      operationId: api_users_customer_create
+      description: Requires an administrator access cookie. Operates on customer accounts
+        only. Validate the submitted details and return the created account without
+        its password.
+      summary: Create an account in this role
+      tags:
+      - Customer accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AccountCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AccountCreateRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          description: ''
+        '400':
+          description: One or more submitted fields are invalid.
+        '409':
+          description: An account already uses this email or phone number.
+        '500':
+          description: Account creation failed.
+        '401':
+          description: A valid access cookie is required.
+        '403':
+          description: The authenticated account must be an administrator.
+  /api/users/customer/{id}/:
+    get:
+      operationId: api_users_customer_retrieve
+      description: Requires an administrator access cookie. Operates on customer accounts
+        only. Allow administrators to manage customer accounts.
+      summary: Retrieve an account in this role
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - Customer accounts
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          description: ''
+        '404':
+          description: No account with this ID belongs to this collection.
+        '401':
+          description: A valid access cookie is required.
+        '403':
+          description: The authenticated account must be an administrator.
+    patch:
+      operationId: api_users_customer_partial_update
+      description: Requires an administrator access cookie. Operates on customer accounts
+        only. Set is_active to false to deactivate the account and deny further login,
+        access, and refresh.
+      summary: Update contact details or activation state
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - Customer accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAccountUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAccountUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAccountUpdateRequest'
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          description: ''
+        '400':
+          description: One or more submitted fields are invalid.
+        '404':
+          description: No account with this ID belongs to this collection.
+        '409':
+          description: An account already uses this email or phone number.
+        '401':
+          description: A valid access cookie is required.
+        '403':
+          description: The authenticated account must be an administrator.
+  /login/:
+    post:
+      operationId: login_create
+      tags:
+      - Sessions
+      responses:
+        '200':
+          description: Session operation succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionDetail'
+          headers:
+            Set-Cookie:
+              description: Issues access_token and refresh_token as HttpOnly SameSite=Lax
+                cookies on /.
+              schema:
+                type: string
+        '401':
+          description: Credentials or session token rejected.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionDetail'
+        '400':
+          description: Missing or malformed credentials.
+      summary: Sign in
+      description: Requires an active, verified account.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+  /official-docs/:
+    get:
+      operationId: official_docs_retrieve
+      tags:
+      - Site
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          description: Serve the backend handbook
+          content:
+            text/html:
+              schema:
+                type: string
+        '404':
+          description: Page or asset missing.
+      summary: Serve the backend handbook
+  /official-docs/{page}:
+    get:
+      operationId: official_docs_retrieve_2
+      parameters:
+      - in: path
+        name: page
+        schema:
+          type: string
+        required: true
+      tags:
+      - Site
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          description: Serve a handbook page or asset
+          content:
+            '*/*':
+              schema:
+                type: string
+        '404':
+          description: Page or asset missing.
+      summary: Serve a handbook page or asset
+  /token/logout/:
+    post:
+      operationId: token_logout_create
+      description: Blacklists a valid refresh token. An access token is optional.
+      tags:
+      - Sessions
+      responses:
+        '200':
+          description: Session operation succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionDetail'
+          headers:
+            Set-Cookie:
+              description: Expires both session cookies.
+              schema:
+                type: string
+        '401':
+          description: Credentials or session token rejected.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionDetail'
+      summary: Sign out
+      security:
+      - refreshCookie: []
+  /token/refresh/:
+    post:
+      operationId: token_refresh_create
+      description: Requires a valid refresh cookie for an active account.
+      tags:
+      - Sessions
+      responses:
+        '200':
+          description: Session operation succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionDetail'
+          headers:
+            Set-Cookie:
+              description: Issues a new access cookie and rotates the refresh cookie.
+              schema:
+                type: string
+        '401':
+          description: Credentials or session token rejected.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionDetail'
+      summary: Refresh session
+      security:
+      - refreshCookie: []
+  /api/users/me/:
+    get:
+      operationId: api_users_me_retrieve
+      description: Serialize the authenticated account without accepting a target
+        account ID.
+      summary: Read your own profile
+      tags:
+      - Profiles
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          description: ''
+        '401':
+          description: A valid access cookie is required.
+  /password-reset/:
+    post:
+      operationId: password_reset_create
+      description: Returns the same acknowledgement for any valid email address.
+      summary: Request a password reset
+      tags:
+      - Sessions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionDetail'
+          description: ''
+        '400':
+          description: The email field is missing or invalid.
+  /password-reset/confirm/:
+    post:
+      operationId: password_reset_confirm_create
+      description: Validate the incoming fields and translate Django validation errors
+        to HTTP 400.
+      summary: Confirm a password reset
+      tags:
+      - Sessions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionDetail'
+          description: ''
+        '400':
+          description: Invalid, expired, or used link, or rejected password.
+components:
+  schemas:
+    Account:
+      type: object
+      description: Expose persisted contact details, role, and activation state.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        first_name:
+          type: string
+          readOnly: true
+        last_name:
+          type: string
+          readOnly: true
+        phone_number:
+          type: string
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+          title: Active
+          description: Designates whether this user should be treated as active. Unselect
+            this instead of deleting accounts.
+      required:
+      - email
+      - first_name
+      - id
+      - is_active
+      - last_name
+      - phone_number
+      - role
+    AccountCreateRequest:
+      type: object
+      description: Require a password for creation while the view determines the role.
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        last_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        phone_number:
+          type: string
+          minLength: 1
+          maxLength: 20
+          pattern: ^\+[0-9]+$
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - first_name
+      - last_name
+      - password
+      - phone_number
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+      required:
+      - id
+      - name
+    CategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+      required:
+      - name
+    PaginatedAccountList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
+    PaginatedProductVariantList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariant'
+    PatchedAccountUpdateRequest:
+      type: object
+      description: Allow PATCH of contact details and activation state on an existing
+        account.
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        last_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        phone_number:
+          type: string
+          minLength: 1
+          maxLength: 20
+          pattern: ^\+[0-9]+$
+        is_active:
+          type: boolean
+    PatchedCategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+    PatchedProductRequest:
+      type: object
+      properties:
+        category:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          minLength: 1
+    PatchedProductVariantRequest:
+      type: object
+      properties:
+        product:
+          type: integer
+        image:
+          type: string
+          format: binary
+        is_primary:
+          type: boolean
+          default: false
+        alt_text:
+          type: string
+          maxLength: 255
+    PatchedSizeRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 20
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        category:
+          type: integer
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+      required:
+      - category
+      - description
+      - id
+      - name
+    ProductRequest:
+      type: object
+      properties:
+        category:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          minLength: 1
+      required:
+      - category
+      - description
+      - name
+    ProductVariant:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        image:
+          type: string
+          format: uri
+        is_primary:
+          type: boolean
+          default: false
+        alt_text:
+          type: string
+          maxLength: 255
+      required:
+      - id
+      - image
+      - product
+    ProductVariantRequest:
+      type: object
+      properties:
+        product:
+          type: integer
+        image:
+          type: string
+          format: binary
+        is_primary:
+          type: boolean
+          default: false
+        alt_text:
+          type: string
+          maxLength: 255
+      required:
+      - image
+      - product
+    RoleEnum:
+      enum:
+      - CUSTOMER
+      - ADMINISTRATOR
+      type: string
+      description: '* `CUSTOMER` - Customer
+
+        * `ADMINISTRATOR` - Administrator'
+    Size:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 20
+      required:
+      - id
+      - name
+    SizeRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 20
+      required:
+      - name
+    SessionDetail:
+      type: object
+      description: Describe the message returned by a session operation.
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    LoginRequest:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          writeOnly: true
+    PasswordResetRequestRequest:
+      type: object
+      description: Accept an email address without exposing whether an account owns
+        it.
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+      - email
+    PasswordResetConfirmRequest:
+      type: object
+      description: Accept the identifier and token from the email and a replacement
+        password.
+      properties:
+        uid:
+          type: string
+          minLength: 1
+          maxLength: 128
+        token:
+          type: string
+          minLength: 1
+          maxLength: 128
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 4096
+      required:
+      - new_password
+      - token
+      - uid
+  securitySchemes:
+    cookieJWT:
+      type: apiKey
+      in: cookie
+      name: access_token
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: refresh_token
+servers:
+- url: /

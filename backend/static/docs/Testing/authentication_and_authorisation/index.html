@@ -250,7 +250,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../Architecture/file_structure/" class="md-tabs__link">
+        <a href="../../Architecture/system/" class="md-tabs__link">
           
   
   
@@ -270,11 +270,31 @@
     
     
       <li class="md-tabs__item">
+        <a href="../../reference/guide/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
         <a href="../../Project%20Management/code/scripts/" class="md-tabs__link">
           
   
   
-  Project Management
+  Implementation Notes
 
         </a>
       </li>
@@ -570,6 +590,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../Architecture/system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Architecture/catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catalog and Inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../Architecture/file_structure/" class="md-nav__link">
         
   
@@ -658,7 +734,7 @@
   <span class="md-ellipsis">
     
   
-    Project Management
+    API Reference
   
 
     
@@ -674,7 +750,96 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Project Management
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API and Session Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation Notes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Implementation Notes
   
 
           </label>
@@ -750,7 +915,7 @@
   <span class="md-ellipsis">
     
   
-    Administrator Request Flow
+    Account Management Request Flow
   
 
     
@@ -796,10 +961,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -817,8 +982,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -956,7 +1121,63 @@
   <span class="md-ellipsis">
     
   
-    Administrator Creation
+    User Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../session_acceptance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Session and Profile Acceptance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../permission_acceptance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Permissions Acceptance
   
 
     
@@ -1047,26 +1268,27 @@
 <tbody>
 <tr>
 <td><code>apps.home.tests</code></td>
-<td style="text-align: right;">37</td>
-<td><a href="../login_authentication_security_tests/">Login, access-cookie authentication, refresh, and logout</a>.</td>
+<td style="text-align: right;">45</td>
+<td><a href="../login_authentication_security_tests/">Login, access-cookie authentication, refresh, and logout</a>. Includes eight <a href="../session_acceptance/">session and profile acceptance tests</a>.</td>
 </tr>
 <tr>
 <td><code>apps.catalog.tests</code></td>
-<td style="text-align: right;">23</td>
-<td>Category, product, and size API behavior.</td>
+<td style="text-align: right;">26</td>
+<td>Category, product, and size API behavior, plus <a href="../permission_acceptance/">catalog write permissions</a>.</td>
 </tr>
 <tr>
 <td><code>apps.users.tests</code></td>
-<td style="text-align: right;">5</td>
-<td><a href="../user_creation_tests/">Administrator account creation</a>.</td>
+<td style="text-align: right;">24</td>
+<td><a href="../user_creation_tests/">Account management</a> and <a href="../permission_acceptance/">account permissions</a>.</td>
 </tr>
 <tr>
 <td><strong>Total</strong></td>
-<td style="text-align: right;"><strong>65</strong></td>
+<td style="text-align: right;"><strong>95</strong></td>
 <td></td>
 </tr>
 </tbody>
 </table>
+<p>Latest local run passed 92 of 95 tests. Three catalog write-permission methods remain red, with 34 failed subtests across them.</p>
 <h2 id="catalog-coverage">Catalog coverage</h2>
 <table>
 <thead>
@@ -1090,7 +1312,7 @@
 </tr>
 </tbody>
 </table>
-<p>The suite has no dedicated product variant, product image, or inventory tests. The protected-endpoint session tests use the administrator access-check route. They cover token authentication there, while the administrator creation tests exercise the creation flow with an authenticated administrator. There is no dedicated role-by-route authorization matrix in the suite.</p>
+<p>Product variants are exercised in the catalog write-permission matrix. Dedicated variant behavior, image, and inventory suites are still pending. The account permission suite covers guest and customer denials, profile ownership, and read-only profile behavior.</p>
 
 
 

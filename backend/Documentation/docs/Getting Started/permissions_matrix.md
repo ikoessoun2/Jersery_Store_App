@@ -3,7 +3,9 @@
 | Resource | Access enforced by the current code |
 | --- | --- |
 | Catalog categories, products, sizes, and product variants | The viewsets use `AllowAny` for reads and writes. |
-| Administrator endpoints | An authenticated user with the `ADMINISTRATOR` role is required. |
+| Administrator and customer management endpoints | An authenticated user with the `ADMINISTRATOR` role is required. |
+| Own profile | Requires a valid access cookie for either role. |
+| Password reset | Request and confirmation accept anonymous requests. Confirmation requires a valid reset token. |
 | Login | Accepts email and password without requiring an existing session. |
 | Token refresh | Validates the refresh cookie without requiring an access cookie. |
 | Logout | Requires a valid refresh cookie. It blacklists that token and clears both session cookies. Missing or invalid refresh tokens return 401. |

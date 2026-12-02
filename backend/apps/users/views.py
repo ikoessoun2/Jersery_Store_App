@@ -1,176 +1,147 @@
-from drf_spectacular.utils import extend_schema, OpenApiResponse
-from rest_framework import serializers, status, viewsets
-from rest_framework.response import Response
+"""Administrator-only API actions for managing accounts by role."""
+
+from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
+from rest_framework import mixins, status, viewsets
 from rest_framework.permissions import IsAuthenticated
-from .serializer import AdministratorSerializer
-from .service import UserService
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
 from .exceptions import InvalidUserData, UserAlreadyExists, UserCreationError
-from rest_framework.exceptions import ValidationError
+from .models import User
 from .permissions import IsAdministrator
+from .serializer import AccountCreateSerializer, AccountSerializer, AccountUpdateSerializer
+from .service import UserService
 
 
-class AdminUserViewSet(viewsets.ViewSet):
+ACCESS_ERRORS = {
+    401: OpenApiResponse(description="A valid access cookie is required."),
+    403: OpenApiResponse(description="The authenticated account must be an administrator."),
+}
+NOT_FOUND = OpenApiResponse(description="No account with this ID belongs to this collection.")
+INVALID_DATA = OpenApiResponse(description="One or more submitted fields are invalid.")
+CONFLICT = OpenApiResponse(description="An account already uses this email or phone number.")
 
-    serializer_class = AdministratorSerializer
+
+@extend_schema_view(
+    list=extend_schema(
+        summary="List accounts in this role",
+        responses={200: AccountSerializer(many=True), **ACCESS_ERRORS},
+    ),
+    retrieve=extend_schema(
+        summary="Retrieve an account in this role",
+        responses={200: AccountSerializer, 404: NOT_FOUND, **ACCESS_ERRORS},
+    ),
+)
+class ManagedAccountViewSet(
+    mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
+):
+    """Share account management behavior between administrator and customer routes.
+
+    Every operation requires an administrator. Filtering by role before object
+    lookup keeps a valid ID from resolving through the wrong collection.
+    """
+
+    permission_classes = [IsAdministrator]
+    serializer_class = AccountSerializer
+    queryset = User.objects.none()
+    lookup_value_regex = r"[0-9]+"
     _service = UserService()
 
-
-    def get_permissions(self):
-        """
-        Determine permissions based on the requested action.
-
-        Returns:
-            list: Permission instances required for the action.
-        """
-
-        permission_map = {
-            "list": [IsAuthenticated, IsAdministrator],
-            "retrieve": [IsAuthenticated, IsAdministrator],
-            "create": [IsAuthenticated, IsAdministrator],
-            "update": [IsAuthenticated, IsAdministrator],
-            "partial_update": [IsAuthenticated, IsAdministrator],
-            "destroy": [IsAuthenticated, IsAdministrator],
-        }
-
-        classes = permission_map.get(
-            self.action,
-            [IsAuthenticated, IsAdministrator]
-        )
-
-        return [permission() for permission in classes]
-
-    
-    @extend_schema(
-        operation_id="list_administrators",
-        summary="List administrators",
-        description="Retrieve a list of all registered administrators.",
-        responses={
-            200: AdministratorSerializer(many=True),
-            401: OpenApiResponse(description="Authentication required."),
-            403: OpenApiResponse(description="Permission denied."),
-        },
-        tags=["Administrators"]
-    )
-    def list(self, request):
-        """
-        Return a response confirming administrator access.
-
-        Args:
-            request: The incoming HTTP request.
-
-        Returns:
-            Response: Confirmation of successful authorization.
-        """
-        return Response(
-            {"message": "Administrator access granted."},
-            status=status.HTTP_200_OK
-        )
-
-    def retrieve(self, request, pk=None):
-        pass
-
-
+    def get_queryset(self):
+        """Return accounts that belong to this route, ordered for stable pagination."""
+        return User.objects.filter(role=self.role).order_by("pk")
 
     @extend_schema(
-        operation_id="create_administrator",
-        summary="Create administrator",
-        description="Create a new administrator account.",
-        request=AdministratorSerializer,
+        summary="Create an account in this role",
+        request=AccountCreateSerializer,
         responses={
-            201: AdministratorSerializer,
-            400: OpenApiResponse(description="Invalid request data."),
-            401: OpenApiResponse(description="Authentication required."),
-            403: OpenApiResponse(description="Permission denied."),
-            409: OpenApiResponse(description="Administrator already exists."),
-            500: OpenApiResponse(description="Internal server error."),
+            201: AccountSerializer,
+            400: INVALID_DATA,
+            409: CONFLICT,
+            500: OpenApiResponse(description="Account creation failed."),
+            **ACCESS_ERRORS,
         },
-        tags=["Administrators"]
     )
-
     def create(self, request):
-        serializer = self.serializer_class(data=request.data)
+        """Validate the submitted details and return the created account without its password."""
+        serializer = AccountCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
 
-        # 1. Validate request data
         try:
-            serializer.is_valid(raise_exception=True)
-
-        except ValidationError as exc:
-            email_errors = exc.detail.get("email", [])
-
-            # Duplicate email is a conflict, not ordinary invalid input.
-            if any(
-                getattr(error, "code", None) == "unique"
-                for error in email_errors
-            ):
-                return Response(
-                    {"detail": "A user with this email already exists."},
-                    status=status.HTTP_409_CONFLICT
-                )
-
-            raise
-
-        # 2. Check required fields
-        required_fields = {
-            "email",
-            "password",
-            "first_name",
-            "last_name",
-            "phone_number",
-        }
-
-        validated_data = serializer.validated_data
-        missing_fields = required_fields - validated_data.keys()
-
-        if missing_fields:
-            return Response(
-                {
-                    "detail": "Missing required fields.",
-                    "missing_fields": sorted(missing_fields),
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        # 3. Create administrator
-        try:
-            administrator = self._service.create_admin(
-                **validated_data
-            )
-
-            response_serializer = self.serializer_class(administrator)
-
-            return Response(
-                response_serializer.data,
-                status=status.HTTP_201_CREATED
-            )
-
+            account = self.create_account(**serializer.validated_data)
         except UserAlreadyExists as exc:
-            return Response(
-                {"detail": str(exc)},
-                status=status.HTTP_409_CONFLICT
-            )
-
+            return Response({"detail": str(exc)}, status=status.HTTP_409_CONFLICT)
         except InvalidUserData as exc:
-            return Response(
-                {"detail": str(exc)},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         except UserCreationError:
             return Response(
-                {"detail": "Administrator creation failed."},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                {"detail": f"{self.role.label} creation failed."},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-    def update(self, request, pk=None):
-        if pk is None:
-            return Response(
-                {"detail": "User ID is required for update."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
+        return Response(self.get_serializer(account).data, status=status.HTTP_201_CREATED)
 
-    def partial_update(self, request, pk=None):
-        pass
+    @extend_schema(
+        summary="Update contact details or activation state",
+        description="Set is_active to false to deactivate the account and deny further login, access, and refresh.",
+        request=AccountUpdateSerializer,
+        responses={
+            200: AccountSerializer,
+            400: INVALID_DATA,
+            404: NOT_FOUND,
+            409: CONFLICT,
+            **ACCESS_ERRORS,
+        },
+    )
+    def partial_update(self, request, *args, **kwargs):
+        """Apply only validated fields and return the updated account or a conflict."""
+        account = self.get_object()
+        serializer = AccountUpdateSerializer(account, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
 
-    def destroy(self, request, pk=None):
-        pass
+        try:
+            self._service.update_account(account, serializer.validated_data)
+        except UserAlreadyExists as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_409_CONFLICT)
+
+        return Response(self.get_serializer(account).data)
+
+
+@extend_schema(tags=["Administrators"])
+class AdminUserViewSet(ManagedAccountViewSet):
+    """Manage administrator accounts and preserve the administrator creation path."""
+
+    role = User.Role.ADMINISTRATOR
+
+    def create_account(self, **details):
+        """Create an administrator through the existing service and password policy."""
+        return self._service.create_admin(**details)
+
+
+@extend_schema(tags=["Customers"])
+class CustomerUserViewSet(ManagedAccountViewSet):
+    """Allow administrators to manage customer accounts."""
+
+    role = User.Role.CUSTOMER
+
+    def create_account(self, **details):
+        """Create a customer through the service with ordinary account privileges."""
+        return self._service.create_customer(**details)
+
+
+class OwnProfileView(APIView):
+    """Expose the profile of the account identified by the access cookie."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        tags=["Profiles"],
+        summary="Read your own profile",
+        responses={
+            200: AccountSerializer,
+            401: OpenApiResponse(description="A valid access cookie is required."),
+        },
+    )
+    def get(self, request):
+        """Serialize the authenticated account without accepting a target account ID."""
+        return Response(AccountSerializer(request.user).data)

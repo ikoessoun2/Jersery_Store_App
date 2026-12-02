@@ -250,7 +250,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="Architecture/file_structure/" class="md-tabs__link">
+        <a href="Architecture/system/" class="md-tabs__link">
           
   
   
@@ -270,11 +270,31 @@
     
     
       <li class="md-tabs__item">
+        <a href="reference/guide/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
         <a href="Project%20Management/code/scripts/" class="md-tabs__link">
           
   
   
-  Project Management
+  Implementation Notes
 
         </a>
       </li>
@@ -578,6 +598,62 @@
   
   
     <li class="md-nav__item">
+      <a href="Architecture/system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Architecture/catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catalog and Inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="Architecture/file_structure/" class="md-nav__link">
         
   
@@ -666,7 +742,7 @@
   <span class="md-ellipsis">
     
   
-    Project Management
+    API Reference
   
 
     
@@ -682,7 +758,96 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Project Management
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API and Session Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation Notes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Implementation Notes
   
 
           </label>
@@ -758,7 +923,7 @@
   <span class="md-ellipsis">
     
   
-    Administrator Request Flow
+    Account Management Request Flow
   
 
     
@@ -801,10 +966,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
             
   
   
@@ -822,8 +987,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -903,7 +1068,63 @@
   <span class="md-ellipsis">
     
   
-    Administrator Creation
+    User Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Testing/session_acceptance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Session and Profile Acceptance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Testing/permission_acceptance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Permissions Acceptance
   
 
     
@@ -960,14 +1181,42 @@
 
 
 <h1 id="rashid-jersey-store-backend">Rashid Jersey Store backend</h1>
-<p>The Django REST Framework backend exposes catalog resources, cookie-based login and session endpoints, and administrator account creation. PostgreSQL stores application data.</p>
-<ul>
-<li><a href="Getting%20Started/installation/">Local setup</a></li>
-<li><a href="Architecture/scope/">Implemented routes</a></li>
-<li><a href="Getting%20Started/permissions_matrix/">Permissions</a></li>
-<li><a href="Testing/authentication_and_authorisation/">Running the tests and reading the results</a></li>
-</ul>
-<p>Django serves this site at <code>/official-docs/</code>. The live API schema and reference UIs are at <code>/api/schema/</code>, <code>/api/docs/swagger/</code>, and <code>/api/docs/redoc/</code>.</p>
+<p>The Django backend provides a public catalog, cookie-based sessions, and administrator-managed accounts. PostgreSQL stores the catalog, users, and token blacklist. The inventory table exists separately from the exposed API.</p>
+<table>
+<thead>
+<tr>
+<th>I want to…</th>
+<th>Start here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Understand how a request moves through the system</td>
+<td><a href="Architecture/system/">System architecture</a></td>
+</tr>
+<tr>
+<td>Sign in and call the API</td>
+<td><a href="reference/guide/">API and session guide</a></td>
+</tr>
+<tr>
+<td>Look up request fields and responses</td>
+<td><a href="reference/swagger.html">Swagger reference</a></td>
+</tr>
+<tr>
+<td>Understand the catalog data and current constraints</td>
+<td><a href="Architecture/catalog/">Catalog and inventory</a></td>
+</tr>
+<tr>
+<td>Manage accounts</td>
+<td><a href="Project%20Management/application_modules/users/">Users module</a></td>
+</tr>
+<tr>
+<td>Start the server or run tests</td>
+<td><a href="Getting%20Started/installation/">Local setup</a> and <a href="Testing/authentication_and_authorisation/">testing</a></td>
+</tr>
+</tbody>
+</table>
+<p>Django serves this handbook at <code>/official-docs/</code>. The project uses a separate local planning file for the developer's work schedule.</p>
 
 
 
