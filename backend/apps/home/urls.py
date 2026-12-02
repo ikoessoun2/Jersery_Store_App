@@ -1,16 +1,32 @@
 from django.urls import path
-from . import views
+from .views import LoginView, LogoutView, home, official_docs
+from .views import TokenRefreshCookieView
 
 urlpatterns = [
-    path("", views.home, name="home"),
+    path("", home, name="home"),
         path(
         "official-docs/",
-        views.official_docs,
+        official_docs,
         name="official-docs",
     ),
     path(
         "official-docs/<path:page>",
-        views.official_docs,
+        official_docs,
         name="official-docs-page",
+    ),
+    path("login/", 
+         LoginView.as_view(), 
+         name="login"
+         
+    ),
+    path(
+        "token/refresh/",
+        TokenRefreshCookieView.as_view(),
+        name="token_refresh",
+    ),
+    path(
+        "token/logout/",
+        LogoutView.as_view(),
+        name="token_logout",
     ),
 ]

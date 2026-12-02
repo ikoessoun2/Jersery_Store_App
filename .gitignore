@@ -10,7 +10,7 @@ __pycache__/
 # Python build and packaging
 build/
 dist/
-docs/
+Planning/
 downloads/
 eggs/
 .eggs/
@@ -178,4 +178,4 @@ $RECYCLE.BIN/
 *.orig
 *.rej
 *.old
-PROJECT_STRUCTURE.md
+./PROJECT_STRUCTURE.md
