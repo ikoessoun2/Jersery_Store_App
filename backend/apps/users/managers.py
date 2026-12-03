@@ -33,6 +33,8 @@ class CustomUserManager(UserManager):
         )
 
     def create_superuser(self, email, password=None, **extra_fields):
+        """Give bootstrap superusers the application administrator role by default."""
+        extra_fields.setdefault("role", self.model.Role.ADMINISTRATOR)
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_active", True)

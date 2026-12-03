@@ -1,14 +1,16 @@
-from django.urls import path, include
+"""Register the mounted catalog resources with the DRF router."""
+
+from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-from .views import CategoryViewSet, ProductViewSet, SizeViewSet, ProductVariantViewSet
+
+from .views import CategoryViewSet, ProductImageViewSet, ProductVariantViewSet, ProductViewSet, SizeViewSet
+
 
 router = DefaultRouter()
-router.register(r'categories', CategoryViewSet, basename='category')
-router.register(r'products', ProductViewSet, basename='product')
-router.register(r'sizes', SizeViewSet, basename='size')
-router.register(r'product-variants',    ProductVariantViewSet, basename='product-variant'
-)
+router.register("categories", CategoryViewSet, basename="category")
+router.register("products", ProductViewSet, basename="product")
+router.register("product-images", ProductImageViewSet, basename="product-image")
+router.register("sizes", SizeViewSet, basename="size")
+router.register("product-variants", ProductVariantViewSet, basename="product-variant")
 
-urlpatterns = [
-    path('', include(router.urls)),
-]
+urlpatterns = [path("", include(router.urls))]

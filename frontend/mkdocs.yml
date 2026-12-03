@@ -1,0 +1,10 @@
+site_name: Jersey Store Workspace Handbook
+docs_dir: docs
+site_dir: ../backend/static/frontend-docs
+exclude_docs: |
+  /plan
+theme:
+  name: material
+nav:
+  - Workspace: index.md
+  - Messages and Notifications: communication.md

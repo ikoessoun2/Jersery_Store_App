@@ -1,12 +1,18 @@
 """API tests for administrator creation and weekly account management."""
 
+from io import StringIO
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
+
+from django.core import mail
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 from .models import User
 from .exceptions import UserCreationError
 from .service import UserService
-# Create your tests here.
 
 class AdministratorTests(APITestCase):
     """
@@ -645,3 +651,107 @@ class AccountPermissionTests(APITestCase):
                     client, action, self.profile_url, payload,
                     status.HTTP_405_METHOD_NOT_ALLOWED,
                 )
+
+class EmailVerificationTests(APITestCase):
+    """Verify that account confirmation uses the configured Django mail backend."""
+
+    def test_verify_email_from_delivered_link_and_enable_login(self):
+        """Send one message, confirm its token, and enable login for the intended account."""
+        password = "Email-verification-92!April"
+        account = User.objects.create_user(
+            email="verify@example.test", phone_number="+233241234570", password=password,
+        )
+        credentials = {"email": account.email, "password": password}
+        self.assertEqual(
+            self.client.post("/login/", credentials, format="json").status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+        initial_mail_count = len(mail.outbox)
+        request_url = reverse("users:email-verification-request")
+        response = self.client.post(request_url, {"email": account.email}, format="json")
+        unknown = self.client.post(request_url, {"email": "unknown@example.test"}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertEqual((unknown.status_code, unknown.data), (response.status_code, response.data))
+        self.assertEqual(len(mail.outbox), initial_mail_count + 1)
+        message = mail.outbox[-1]
+        self.assertEqual(message.to, [account.email])
+
+        # Read the credentials from the delivered message rather than generating them in the test.
+        link = next(line for line in message.body.splitlines() if line.startswith("http"))
+        parsed = urlsplit(link)
+        confirm_url = reverse("users:email-verification-confirm")
+        self.assertEqual(parsed.path, confirm_url)
+        query = parse_qs(parsed.query)
+        payload = {"uid": query["uid"][0], "token": query["token"][0]}
+        invalid = self.client.post(confirm_url, {**payload, "token": "invalid"}, format="json")
+        self.assertEqual(invalid.status_code, status.HTTP_400_BAD_REQUEST)
+        account.refresh_from_db()
+        self.assertFalse(account.email_is_verified)
+
+        confirmed = self.client.post(confirm_url, payload, format="json")
+        self.assertEqual(confirmed.status_code, status.HTTP_200_OK)
+        account.refresh_from_db()
+        self.assertTrue(account.email_is_verified)
+        self.assertEqual(
+            self.client.post(confirm_url, payload, format="json").status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+        self.assertEqual(
+            self.client.post("/login/", credentials, format="json").status_code,
+            status.HTTP_200_OK,
+        )
+
+class SeedSuperuserTests(APITestCase):
+    """Exercise safe initial account creation through the management command."""
+
+    identity = {
+        "email": "bootstrap@example.test",
+        "first_name": "Store",
+        "last_name": "Operator",
+        "phone_number": "+233241239998",
+    }
+    password = "Operator-seed-82!Choice"
+    prompt_path = "apps.users.management.commands.seed_superuser.getpass"
+
+    def test_seed_superuser_can_sign_in_to_django_admin(self):
+        """Create an active staff superuser with a hashed password and admin access."""
+        with patch(self.prompt_path, side_effect=[self.password, self.password]):
+            call_command("seed_superuser", stdout=StringIO(), **self.identity)
+
+        account = User.objects.get(email=self.identity["email"])
+        self.assertTrue(account.is_active)
+        self.assertTrue(account.is_staff)
+        self.assertTrue(account.is_superuser)
+        self.assertEqual(account.role, User.Role.ADMINISTRATOR)
+        self.assertTrue(account.check_password(self.password))
+        self.assertNotEqual(account.password, self.password)
+        self.assertTrue(self.client.login(username=account.email, password=self.password))
+        self.assertEqual(self.client.get("/admin/").status_code, status.HTTP_200_OK)
+
+        # A second invocation must neither prompt again nor reset the password.
+        with patch(self.prompt_path) as prompt:
+            call_command("seed_superuser", stdout=StringIO(), **self.identity)
+        prompt.assert_not_called()
+        self.assertEqual(User.objects.filter(email=self.identity["email"]).count(), 1)
+        account.refresh_from_db()
+        self.assertTrue(account.check_password(self.password))
+
+    def test_seed_superuser_rejects_existing_customer(self):
+        """Refuse to grant privileges to an existing account using the requested email."""
+        account = User.objects.create_user(**self.identity, password=self.password)
+        with patch(self.prompt_path) as prompt:
+            with self.assertRaises(CommandError):
+                call_command("seed_superuser", stdout=StringIO(), **self.identity)
+        prompt.assert_not_called()
+        account.refresh_from_db()
+        self.assertFalse(account.is_staff)
+        self.assertFalse(account.is_superuser)
+        self.assertEqual(account.role, User.Role.CUSTOMER)
+
+    def test_seed_superuser_rejects_mismatched_passwords(self):
+        """Leave no account behind when the password confirmation differs."""
+        with patch(self.prompt_path, side_effect=[self.password, "different"]):
+            with self.assertRaises(CommandError):
+                call_command("seed_superuser", stdout=StringIO(), **self.identity)
+        self.assertFalse(User.objects.filter(email=self.identity["email"]).exists())

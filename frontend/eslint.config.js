@@ -19,4 +19,9 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  // TanStack file routes export Route alongside their components.
+  {
+    files: ['src/routes/**/*.tsx'],
+    rules: { 'react-refresh/only-export-components': ['error', { allowExportNames: ['Route'] }] },
+  },
 ])

@@ -1,17 +1,22 @@
+"""Catalog relationships, prices, visibility, and image metadata."""
+
 from django.db import models
 
-# Create your models here.
-
 class Category(models.Model):
+    """Group products and retain a flag for soft deletion."""
+
     name = models.CharField(max_length=100, unique=True)
     description = models.TextField(blank=True)
     deleted = models.BooleanField(default=False)
 
     def __str__(self):
+        """Return a human-readable label for operator screens."""
         return self.name
-  
-    
+
+
 class Product(models.Model):
+    """Describe one catalog product within a protected category."""
+
     category = models.ForeignKey(
         "catalog.Category",
         on_delete=models.PROTECT,
@@ -25,17 +30,23 @@ class Product(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return self.name   
+        """Return a human-readable label for operator screens."""
+        return self.name
 
 
 class Size(models.Model):
+    """Name a reusable size that can belong to multiple variants."""
+
     name = models.CharField(max_length=20, unique=True)
-    
+
     def __str__(self):
+        """Return a human-readable label for operator screens."""
         return self.name
 
 
 class ProductVariant(models.Model):
+    """Store the SKU and price of one product-size combination."""
+
     product = models.ForeignKey(
         "catalog.Product",
         on_delete=models.CASCADE,
@@ -58,10 +69,13 @@ class ProductVariant(models.Model):
         ]
 
     def __str__(self):
+        """Return a human-readable label for operator screens."""
         return f"{self.product.name} - {self.size.name}"
 
 
 class ProductImage(models.Model):
+    """Store a product image and whether it is the primary image."""
+
     product = models.ForeignKey(
         "catalog.Product",
         on_delete=models.CASCADE,
@@ -70,7 +84,7 @@ class ProductImage(models.Model):
     image = models.ImageField(upload_to="products/")
     is_primary = models.BooleanField(default=False)
     alt_text = models.CharField(max_length=255, blank=True)
-    
+
     class Meta:
         constraints = [
             models.UniqueConstraint(
@@ -81,8 +95,5 @@ class ProductImage(models.Model):
         ]
 
     def __str__(self):
+        """Return a human-readable label for operator screens."""
         return f"{self.product.name} - Image"
-
-
-
-

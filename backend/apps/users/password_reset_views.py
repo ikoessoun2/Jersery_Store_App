@@ -12,10 +12,11 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from backend.api import SessionDetailSerializer
+
 from .serializer import (
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
-    SessionDetailSerializer,
 )
 from .password_reset_service import PasswordResetService
 
@@ -30,7 +31,7 @@ class PasswordResetRequestView(APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(
-        tags=["Sessions"],
+        tags=["Password Recovery"],
         summary="Request a password reset",
         description="Returns the same acknowledgement for any valid email address.",
         request=PasswordResetRequestSerializer,
@@ -65,7 +66,7 @@ class PasswordResetConfirmView(APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(
-        tags=["Sessions"],
+        tags=["Password Recovery"],
         summary="Confirm a password reset",
         request=PasswordResetConfirmSerializer,
         responses={

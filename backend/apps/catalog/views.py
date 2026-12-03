@@ -1,436 +1,206 @@
-from rest_framework import status, viewsets
+"""Expose catalog resources through consistent DRF actions and permissions."""
+
+from django.db import transaction
+from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
+from rest_framework import mixins, viewsets
+from rest_framework.filters import SearchFilter
+from rest_framework.generics import get_object_or_404
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
+from rest_framework.permissions import SAFE_METHODS, AllowAny
 from rest_framework.response import Response
-from rest_framework.exceptions import ValidationError, NotFound
-from rest_framework.permissions import AllowAny
 
+from apps.users.permissions import IsAdministrator
+from backend.pagination import OptionalCatalogPagination
 
-from .serializers import CategorySerializer, ProductSerializer, SizeSerializer, ProductVariantSerializer, ProductImageSerializer
-from .services import CategoryService, ProductService, SizeService, ProductVariantService, ProductImageService
 from .exceptions import ResourceNotFoundException
+from .repository import CatalogRepository
+from .serializer import (
+    CategorySerializer,
+    ProductImageSerializer,
+    ProductSerializer,
+    ProductVariantSerializer,
+    SizeSerializer,
+)
+from .service import (
+    CategoryService,
+    ProductImageService,
+    ProductService,
+    ProductVariantService,
+    SizeService,
+)
 
-class CategoryViewSet(viewsets.ViewSet):
+
+INVALID = OpenApiResponse(description="The submitted fields or resource references are invalid.")
+NOT_FOUND = OpenApiResponse(description="The resource does not exist in the active catalog.")
+CONFLICT = OpenApiResponse(description="A duplicate value or protected relationship blocks the write.")
+AUTH_REQUIRED = OpenApiResponse(description="A valid access cookie is required for catalog writes.")
+FORBIDDEN = OpenApiResponse(description="Only administrators can modify the catalog.")
+WRITE_ERRORS = {401: AUTH_REQUIRED, 403: FORBIDDEN, 409: CONFLICT}
+
+
+class CatalogViewSet(
+    mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.CreateModelMixin,
+    mixins.DestroyModelMixin, viewsets.GenericViewSet,
+):
+    """Serve public reads and administrator writes using a resource-specific service.
+
+    The router keeps the existing numeric IDs and unpaginated catalog lists.
+    DRF validates and serializes data while the services enforce write rules.
+    """
+
     lookup_value_regex = r"\d+"
-    serializer_class = CategorySerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAdministrator]
+    pagination_class = OptionalCatalogPagination
+    filter_backends = [SearchFilter, DjangoFilterBackend]
 
-    def list(self, request):
-        categories = CategoryService.get_all_categories()
-        serializer = self.serializer_class(categories, many=True)
+    def get_permissions(self):
+        """Permit public reads and require the administrator role for every write."""
+        if self.request.method in SAFE_METHODS:
+            return [AllowAny()]
+        return super().get_permissions()
 
-        return Response(serializer.data, status=status.HTTP_200_OK)
+    def get_queryset(self):
+        """Lock detail writes so validation and persistence operate on the same row."""
+        queryset = super().get_queryset()
+        if self.action in ("update", "partial_update", "destroy"):
+            return queryset.select_for_update(of=("self",))
+        return queryset
 
-    def retrieve(self, request, pk=None):
-        category = CategoryService.get_category_by_id(pk)
-        serializer = self.serializer_class(category)
+    @transaction.atomic
+    def perform_create(self, serializer):
+        """Save validated data and any related changes in one transaction."""
+        serializer.instance = self.service.create(serializer.validated_data)
 
-        return Response(serializer.data, status=status.HTTP_200_OK)
+    def partial_update(self, request, *args, **kwargs):
+        """Preserve omitted fields when writing a partial payload."""
+        return self.update_record(request, partial=True)
 
-    def create(self, request):
-        try:
-            serializer = self.serializer_class(data=request.data)
-            serializer.is_valid(raise_exception=True)
-
-            category = CategoryService.create_category(
-                name=serializer.validated_data['name'],
-                description=serializer.validated_data.get('description', '')
-            )
-
-            response_serializer = self.serializer_class(category)
-
-            return Response(
-                response_serializer.data,
-                status=status.HTTP_201_CREATED
-            )
-        except Exception as e:
-            return Response(
-                {"detail": "category with this name already exists."},
-                status=status.HTTP_409_CONFLICT
-            )
-
-    def update(self, request, pk=None):
-        serializer = self.serializer_class(data=request.data)
+    @transaction.atomic
+    def update_record(self, request, *, partial):
+        """Lock the target, validate its input, then serialize the updated record."""
+        record = self.get_object()
+        serializer = self.get_serializer(record, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
-
-        category = CategoryService.update_category(
-            category_id=pk,
-            name=serializer.validated_data['name'],
-            description=serializer.validated_data.get('description', '')
-        )
-
-        response_serializer = self.serializer_class(category)
-
-        return Response(
-            response_serializer.data,
-            status=status.HTTP_200_OK
-        )
-
-    def partial_update(self, request, pk=None):
-        serializer = self.serializer_class(data=request.data, partial=True)
-        serializer.is_valid(raise_exception=True)
-
-        category = CategoryService.update_category(
-            category_id=pk,
-            name=serializer.validated_data.get('name', None),
-            description=serializer.validated_data.get('description', None)
-        )
-
-        response_serializer = self.serializer_class(category)
-
-        return Response(
-            response_serializer.data,
-            status=status.HTTP_200_OK
-        )
-
-    def destroy(self, request, pk=None):
-        CategoryService.delete_category(category_id=pk)
-
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-
-class ProductViewSet(viewsets.ViewSet):
-    lookup_value_regex = r"\d+"
-    serializer_class = ProductSerializer
-    permission_classes = [AllowAny]
-
-    def list(self, request):
-        products = ProductService.get_all_products()
-        serializer = self.serializer_class(products, many=True)
-
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    def retrieve(self, request, pk=None):
-        product = ProductService.get_product_by_id(pk)
-        serializer = self.serializer_class(product)
-        if product is None:
-            return Response(
-                {"detail": "Product not found."},
-                status=status.HTTP_404_NOT_FOUND
-            )
-        
-
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    def create(self, request):
-        try:
-            serializer = self.serializer_class(data=request.data)
-            serializer.is_valid(raise_exception=True)
-
-            product = ProductService.create_product(
-                category_id=serializer.validated_data['category'].id,
-                name=serializer.validated_data['name'],
-                description=serializer.validated_data.get('description', '')
-            )
-
-            response_serializer = self.serializer_class(product)
-
-            return Response(
-                response_serializer.data,
-                status=status.HTTP_201_CREATED
-            )
-        except ResourceNotFoundException as e:
-            return Response(
-                {"detail": str(e)},
-                status=status.HTTP_404_NOT_FOUND
-            )
-
-
-    def partial_update(self, request, pk=None):
-        try:
-            serializer = self.serializer_class(
-                data=request.data,
-                partial=True
-            )
-            serializer.is_valid(raise_exception=True)
-
-            validated_data = serializer.validated_data
-
-            product = ProductService.update_product(
-                product_id=pk,
-                category=validated_data.get('category'),
-                name=validated_data.get('name'),
-                description=validated_data.get('description')
-            )
-
-            response_serializer = self.serializer_class(product)
-
-            return Response(
-                response_serializer.data,
-                status=status.HTTP_200_OK
-            )
-
-        except ResourceNotFoundException as e:
-            return Response(
-                {"detail": str(e)},
-                status=status.HTTP_404_NOT_FOUND
-            )
-
-
-    def destroy(self, request, pk=None):
-        ProductService.delete_product(product_id=pk)
-
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-
-class SizeViewSet(viewsets.ViewSet):
-    lookup_value_regex = r"\d+"
-    serializer_class = SizeSerializer
-    permission_classes = [AllowAny]
-
-    def list(self, request):
-        sizes = SizeService.get_all_sizes()
-        serializer = self.serializer_class(sizes, many=True)
-
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    def retrieve(self, request, pk=None):
-        size = SizeService.get_size_by_id(pk)
-        serializer = self.serializer_class(size)
-
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    def create(self, request):
-        serializer = self.serializer_class(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        size = SizeService.create_size(
-            name=serializer.validated_data['name']
-        )
-
-        return Response(
-            self.serializer_class(size).data,
-            status=status.HTTP_201_CREATED
-        )
-
-    def update(self, request, pk=None):
-        existing_size = SizeService.get_size_by_id(pk)
-
-        serializer = self.serializer_class(
-            existing_size,
-            data=request.data
-        )
-        serializer.is_valid(raise_exception=True)
-
-        size = SizeService.update_size(
-            size_id=pk,
-            name=serializer.validated_data['name']
-        )
-
-        return Response(
-            self.serializer_class(size).data,
-            status=status.HTTP_200_OK
-        )
-
-    def partial_update(self, request, pk=None):
-        existing_size = SizeService.get_size_by_id(pk)
-
-        serializer = self.serializer_class(
-            existing_size,
-            data=request.data,
-            partial=True
-        )
-        serializer.is_valid(raise_exception=True)
-
-        size = SizeService.update_size(
-            size_id=pk,
-            name=serializer.validated_data.get(
-                'name', existing_size.name
-            )
-        )
-
-        return Response(
-            self.serializer_class(size).data,
-            status=status.HTTP_200_OK
-        )
-
-    def destroy(self, request, pk=None):
-        SizeService.delete_size(pk)
-
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-
-
-
-class ProductVariantViewSet(viewsets.ModelViewSet):
-    lookup_value_regex = r"\d+"
-    queryset = ProductVariantService.get_all_product_variants()
-    serializer_class = ProductVariantSerializer
-    permission_classes = [AllowAny]
-
-    def list(self, request):
-        variants = ProductVariantService.get_all_product_variants()
-        serializer = self.get_serializer(variants, many=True)
-
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    def retrieve(self, request, pk=None):
-        try:
-            variant = ProductVariantService.get_product_variant_by_id(pk)
-        except ValueError as e:
-            raise NotFound(str(e))
-
-        serializer = self.get_serializer(variant)
-
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    def create(self, request):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        try:
-            variant = ProductVariantService.create_product_variant(
-                product_id=serializer.validated_data["product"].id,
-                size_id=serializer.validated_data["size"].id,
-                sku=serializer.validated_data["sku"],
-                price=serializer.validated_data["price"]
-            )
-        except ValueError as e:
-            raise ValidationError(str(e))
-
-        response_serializer = self.get_serializer(variant)
-
-        return Response(
-            response_serializer.data,
-            status=status.HTTP_201_CREATED
-        )
-
-    def update(self, request, pk=None):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        try:
-            variant = ProductVariantService.update_product_variant(
-                variant_id=pk,
-                **{
-                    "product_id": serializer.validated_data["product"].id,
-                    "size_id": serializer.validated_data["size"].id,
-                    "sku": serializer.validated_data["sku"],
-                    "price": serializer.validated_data["price"]
-                }
-            )
-        except ValueError as e:
-            raise ValidationError(str(e))
-
-        response_serializer = self.get_serializer(variant)
-
-        return Response(response_serializer.data, status=status.HTTP_200_OK)
-
-    def partial_update(self, request, pk=None):
-        serializer = self.get_serializer(
-            data=request.data,
-            partial=True
-        )
-        serializer.is_valid(raise_exception=True)
-
-        validated_data = serializer.validated_data
-
-        update_data = {}
-
-        if "product" in validated_data:
-            update_data["product_id"] = validated_data["product"].id
-
-        if "size" in validated_data:
-            update_data["size_id"] = validated_data["size"].id
-
-        if "sku" in validated_data:
-            update_data["sku"] = validated_data["sku"]
-
-        if "price" in validated_data:
-            update_data["price"] = validated_data["price"]
-
-        try:
-            variant = ProductVariantService.update_product_variant(
-                variant_id=pk,
-                **update_data
-            )
-        except ValueError as e:
-            raise ValidationError(str(e))
-
-        response_serializer = self.get_serializer(variant)
-
-        return Response(response_serializer.data, status=status.HTTP_200_OK)
-
-    def destroy(self, request, pk=None):
-        try:
-            ProductVariantService.delete_product_variant(pk)
-        except ValueError as e:
-            raise NotFound(str(e))
-
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-
-
-class ProductImageViewSet(viewsets.ModelViewSet):
-    lookup_value_regex = r"\d+"
-    serializer_class = ProductImageSerializer
-    queryset = ProductImageService.get_all_images()
-    permission_classes = [AllowAny]
-
-    def list(self, request, *args, **kwargs):
-        images = self.queryset
-
-        serializer = self.get_serializer(images, many=True)
-
-        return Response(
-            serializer.data,
-            status=status.HTTP_200_OK
-        )
-
-    def retrieve(self, request, *args, **kwargs):
-        image = ProductImageService.get_image_by_id(
-            kwargs.get("pk")
-        )
-
-        serializer = self.get_serializer(image)
-
-        return Response(
-            serializer.data,
-            status=status.HTTP_200_OK
-        )
-
-    def create(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        image = ProductImageService.create_image(
-            serializer.validated_data
-        )
-
-        response_serializer = self.get_serializer(image)
-
-        return Response(
-            response_serializer.data,
-            status=status.HTTP_201_CREATED
-        )
+        self.service.update(record, serializer.validated_data)
+        return Response(serializer.data)
+
+    @extend_schema(summary="Delete a catalog record", responses={
+        204: None, 404: NOT_FOUND, **WRITE_ERRORS,
+    })
+    @transaction.atomic
+    def destroy(self, request, *args, **kwargs):
+        """Keep the target locked until its delete and relationship checks complete."""
+        return super().destroy(request, *args, **kwargs)
+
+    def perform_destroy(self, instance):
+        """Apply the selected resource's soft or physical deletion policy."""
+        self.service.delete(instance)
+
+
+class ReplaceableCatalogViewSet(CatalogViewSet):
+    """Add full replacement to resources whose router supports PUT."""
 
     def update(self, request, *args, **kwargs):
-        image_id = kwargs.get("pk")
+        """Validate a complete payload and persist it through the shared update path."""
+        return self.update_record(request, partial=False)
 
-        partial = kwargs.get("partial", False)
 
-        serializer = self.get_serializer(
-            data=request.data,
-            partial=partial
+def catalog_schema(serializer, tag, *, replace=False, product_rules=False):
+    """Document inferred resource schemas together with actual status codes."""
+    list_responses = {200: serializer(many=True), 401: AUTH_REQUIRED}
+    create_responses = {201: serializer, 400: INVALID, **WRITE_ERRORS}
+    if product_rules:
+        list_responses[404] = NOT_FOUND
+        create_responses[404] = OpenApiResponse(description="The category is unavailable.")
+    update_responses = {200: serializer, 400: INVALID, 404: NOT_FOUND, **WRITE_ERRORS}
+    actions = {
+        "list": extend_schema(
+            summary="Search and list public records",
+            description="Include page or page_size for a page envelope. Without either, this returns an array.",
+            responses=list_responses,
+        ),
+        "retrieve": extend_schema(summary="Retrieve a public record", responses={
+            200: serializer, 401: AUTH_REQUIRED, 404: NOT_FOUND,
+        }),
+        "create": extend_schema(summary="Create a catalog record", responses=create_responses),
+        "partial_update": extend_schema(
+            summary="Update supplied catalog fields", responses=update_responses,
+        ),
+    }
+    if replace:
+        actions["update"] = extend_schema(
+            summary="Replace catalog fields", responses=update_responses,
         )
+    def decorate(view_class):
+        """Add action schemas and the resource group to the concrete view."""
+        return extend_schema(tags=[tag])(extend_schema_view(**actions)(view_class))
 
-        serializer.is_valid(raise_exception=True)
+    return decorate
 
-        image = ProductImageService.update_image(
-            image_id,
-            serializer.validated_data
-        )
 
-        response_serializer = self.get_serializer(image)
+@catalog_schema(CategorySerializer, "Catalog: Categories", replace=True)
+class CategoryViewSet(ReplaceableCatalogViewSet):
+    """Manage public categories and protect products that refer to them."""
 
-        return Response(
-            response_serializer.data,
-            status=status.HTTP_200_OK
-        )
+    queryset = CatalogRepository.categories
+    serializer_class = CategorySerializer
+    search_fields = ["name", "description"]
+    service = CategoryService
 
-    def destroy(self, request, *args, **kwargs):
-        ProductImageService.delete_image(
-            kwargs.get("pk")
-        )
 
-        return Response(
-            status=status.HTTP_204_NO_CONTENT
-        )
+@catalog_schema(ProductSerializer, "Catalog: Products", product_rules=True)
+class ProductViewSet(CatalogViewSet):
+    """Manage active products with PATCH and retain their soft-deleted rows."""
+
+    queryset = CatalogRepository.products.prefetch_related("images")
+    serializer_class = ProductSerializer
+    filterset_fields = ["category"]
+    search_fields = ["name", "description", "category__name"]
+    service = ProductService
+
+    def list(self, request, *args, **kwargs):
+        """Preserve the product collection's 404 response when no products exist."""
+        if not {"search", "page", "page_size", "category"}.intersection(request.query_params):
+            if not self.get_queryset().exists():
+                raise ResourceNotFoundException("No products found.")
+        return super().list(request, *args, **kwargs)
+
+
+@catalog_schema(SizeSerializer, "Catalog: Sizes", replace=True)
+class SizeViewSet(ReplaceableCatalogViewSet):
+    """Manage reusable size labels and protect variant references."""
+
+    queryset = CatalogRepository.sizes
+    serializer_class = SizeSerializer
+    search_fields = ["name"]
+    service = SizeService
+
+
+@catalog_schema(ProductVariantSerializer, "Catalog: Variants", replace=True)
+class ProductVariantViewSet(ReplaceableCatalogViewSet):
+    """Manage variants and exclude variants whose products are soft-deleted."""
+
+    queryset = CatalogRepository.variants
+    serializer_class = ProductVariantSerializer
+    filterset_fields = ["product", "size"]
+    search_fields = ["sku", "product__name", "size__name"]
+    service = ProductVariantService
+
+
+@catalog_schema(ProductImageSerializer, "Catalog: Images", replace=True)
+class ProductImageViewSet(ReplaceableCatalogViewSet):
+    """Expose product images publicly and accept multipart uploads from administrators."""
+
+    queryset = CatalogRepository.images
+    serializer_class = ProductImageSerializer
+    service = ProductImageService
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+    filterset_fields = ["product"]
+
+    def get_object(self):
+        """Lock the parent before any written gallery row, matching image creation."""
+        if self.action in ("update", "partial_update", "destroy"):
+            image = get_object_or_404(CatalogRepository.images, pk=self.kwargs["pk"])
+            get_object_or_404(CatalogRepository.products.select_for_update(of=("self",)), pk=image.product_id)
+        return super().get_object()

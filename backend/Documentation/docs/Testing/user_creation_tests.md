@@ -30,3 +30,11 @@ python manage.py test apps.users.tests --noinput
 | W1-05 | Create a customer with a hashed password and reject invalid or duplicate input without creating an account. |
 | W1-06 | List and retrieve customers without exposing credentials, with 404 for missing IDs and administrator IDs. |
 | W1-07 | Update and deactivate customers, preserving contact details on rejected updates and denying subsequent session access. |
+
+## Email verification
+
+`apps.users.tests.EmailVerificationTests` verifies that Django delivers one message for a known eligible account, that the request response does not disclose an unknown address, and that the delivered token enables login once. The test reads the link from Django's test outbox and checks invalid and reused tokens.
+
+## Superuser seeding
+
+`apps.users.tests.SeedSuperuserTests` covers creating the initial administrator and signing in to Django admin, rerunning without changing credentials, refusing to promote an existing customer, and rejecting mismatched passwords.

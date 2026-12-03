@@ -8,13 +8,26 @@ nav:
       - About: Getting Started/about.md
       - Local Setup: Getting Started/installation.md
       - Permissions: Getting Started/permissions_matrix.md
+      - Settings and Deployment: Getting Started/settings.md
+      - Django Admin: Getting Started/admin.md
+      - Production Backlog: Getting Started/production_backlog.md
   - Architecture:
       - System Architecture: Architecture/system.md
-      - Catalog and Inventory: Architecture/catalog.md
+      - Administrative Frontend: Architecture/frontend.md
+      - Browser Security: Architecture/browser_security.md
+      - Real-time Communication: Architecture/communication.md
+      - Flows: Architecture/flows.md
+      - Models and Relationships: Architecture/models.md
+      - Where to Make Changes: Architecture/code_map.md
+      - Catalog: Architecture/catalog.md
+      - Inventory: Architecture/inventory.md
+      - Cart and Checkout: Architecture/checkout.md
       - Repository Map: Architecture/file_structure.md
       - Implemented Routes: Architecture/scope.md
   - API Reference:
       - API and Session Guide: reference/guide.md
+      - Storefront API Handoff: reference/storefront.md
+      - Endpoints and Responses: reference/endpoints.md
   - Implementation Notes:
       - Commands: Project Management/code/scripts.md
       - Users Module: Project Management/application_modules/users.md
@@ -25,6 +38,8 @@ nav:
       - User Management: Testing/user_creation_tests.md
       - Session and Profile Acceptance: Testing/session_acceptance.md
       - Permissions Acceptance: Testing/permission_acceptance.md
+      - Catalog Acceptance: Testing/catalog_acceptance.md
+      - Inventory Acceptance: Testing/inventory_acceptance.md
 
 theme:
   name: material
@@ -52,4 +67,8 @@ theme:
 
 markdown_extensions:
   - tables
-  - fenced_code
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as MainRouteRouteImport } from './routes/_main/route'
 import { Route as MainIndexRouteImport } from './routes/_main/index'
+import { Route as MainSectionRouteImport } from './routes/_main/$section'
 import { Route as MainCatalogRouteImport } from './routes/_main/catalog'
 
 const MainRouteRoute = MainRouteRouteImport.update({
@@ -22,6 +23,11 @@ const MainIndexRoute = MainIndexRouteImport.update({
   path: '/',
   getParentRoute: () => MainRouteRoute,
 } as any)
+const MainSectionRoute = MainSectionRouteImport.update({
+  id: '/$section',
+  path: '/$section',
+  getParentRoute: () => MainRouteRoute,
+} as any)
 const MainCatalogRoute = MainCatalogRouteImport.update({
   id: '/catalog',
   path: '/catalog',
@@ -30,24 +36,27 @@ const MainCatalogRoute = MainCatalogRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof MainIndexRoute
+  '/$section': typeof MainSectionRoute
   '/catalog': typeof MainCatalogRoute
 }
 export interface FileRoutesByTo {
+  '/$section': typeof MainSectionRoute
   '/catalog': typeof MainCatalogRoute
   '/': typeof MainIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_main': typeof MainRouteRouteWithChildren
+  '/_main/$section': typeof MainSectionRoute
   '/_main/catalog': typeof MainCatalogRoute
   '/_main/': typeof MainIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/catalog'
+  fullPaths: '/' | '/$section' | '/catalog'
   fileRoutesByTo: FileRoutesByTo
-  to: '/catalog' | '/'
-  id: '__root__' | '/_main' | '/_main/catalog' | '/_main/'
+  to: '/$section' | '/catalog' | '/'
+  id: '__root__' | '/_main' | '/_main/$section' | '/_main/catalog' | '/_main/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -70,6 +79,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MainIndexRouteImport
       parentRoute: typeof MainRouteRoute
     }
+    '/_main/$section': {
+      id: '/_main/$section'
+      path: '/$section'
+      fullPath: '/$section'
+      preLoaderRoute: typeof MainSectionRouteImport
+      parentRoute: typeof MainRouteRoute
+    }
     '/_main/catalog': {
       id: '/_main/catalog'
       path: '/catalog'
@@ -81,11 +97,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface MainRouteRouteChildren {
+  MainSectionRoute: typeof MainSectionRoute
   MainCatalogRoute: typeof MainCatalogRoute
   MainIndexRoute: typeof MainIndexRoute
 }
 
 const MainRouteRouteChildren: MainRouteRouteChildren = {
+  MainSectionRoute: MainSectionRoute,
   MainCatalogRoute: MainCatalogRoute,
   MainIndexRoute: MainIndexRoute,
 }

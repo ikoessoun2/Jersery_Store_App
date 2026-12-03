@@ -10,7 +10,11 @@ __pycache__/
 # Python build and packaging
 build/
 dist/
-Planning/
+**/Planning/*
+!backend/Planning/Tests.md
+!frontend/Planning/Tests.md
+/backend/backend/settings/local_overrides.py
+/frontend/test-results/
 downloads/
 eggs/
 .eggs/

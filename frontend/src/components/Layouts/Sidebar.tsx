@@ -1,48 +1,34 @@
-import {useState} from 'react';
-import {SquareMenu, SquareX} from 'lucide-react'
-type MenuItem = {
-    label: string;
-    link: string;
-};
+import { Link } from '@tanstack/react-router'
+import { Boxes, CreditCard, LayoutDashboard, MessageCircle, Package, Receipt, Shirt, ShoppingBag, Users, X } from 'lucide-react'
 
-interface SidebarProps {
-    menuItems: MenuItem[];
-    isMobile?: boolean;
+const sections = [
+  { key: 'inventory', label: 'Inventory', icon: Boxes },
+  { key: 'accounts', label: 'Accounts', icon: Users },
+  { key: 'orders', label: 'Orders', icon: ShoppingBag },
+  { key: 'payments', label: 'Payments', icon: CreditCard },
+  { key: 'receipts', label: 'Receipts', icon: Receipt },
+]
+
+/** Use client-side links so the Django deployment needs only its existing root entry point. */
+export default function Sidebar({ open, close }: { open: boolean; close: () => void }) {
+  const linkProps = { className: 'nav-link', activeProps: { className: 'nav-active' }, onClick: close }
+  return <aside className={`sidebar ${open ? 'sidebar-open' : ''}`}>
+    <div className="sidebar-brand">
+      <span className="brand-mark"><Shirt size={21} /></span>
+      <div><strong>Rashid</strong><small>JERSEY STORE</small></div>
+      <button className="icon-button mobile-control" type="button" aria-label="Close navigation" onClick={close}><X size={20} /></button>
+    </div>
+    <nav aria-label="Main navigation">
+      <span className="nav-title">Workspace</span>
+      <Link to="/" activeOptions={{ exact: true }} {...linkProps}><LayoutDashboard size={18} />Overview</Link>
+      <Link to="/$section" params={{ section: 'messages' }} {...linkProps}><MessageCircle size={18} />Messages</Link>
+      <span className="nav-title">Management</span>
+      <Link to="/catalog" {...linkProps}><Package size={18} />Catalog</Link>
+      {sections.map(({ key, label, icon: Icon }) => <Link key={key} to="/$section" params={{ section: key }} {...linkProps}>
+        <Icon size={18} />{label}
+      </Link>)}
+    </nav>
+    <div className="sidebar-help"><a href="/frontend-docs/">Workspace handbook</a><br />
+      <a href="/official-docs/">Backend handbook</a></div>
+  </aside>
 }
-
-function SidebarMenus({menuItems} : SidebarProps){
-    return(
-        <div className='w-64 h-screen ease-in-out shrink-0 bg-slate-900'>
-            {menuItems.map(item => (
-                <a key={item.link} href={item.link} className="block px-4 py-2 hover:bg-slate-700 text-white text-center">
-                    {item.label}
-                </a>    
-            ))}
-        </div>
-    )
-}
-
-
-
-export default function Sidebar({menuItems, isMobile} : SidebarProps){
-    const [sidebarMenuButton, setSidebarMenuButton] = useState<boolean | undefined>(isMobile);
-    const [sidebarOpen, setSidebarOpen] = useState<boolean>(!isMobile)
-    const toggleSidebar = () => {
-        setSidebarMenuButton(!sidebarMenuButton);
-        setSidebarOpen(!sidebarOpen);
-    }
-    return(
-        <aside className="bg-slate-900 h-fit ">
-        {sidebarMenuButton ?
-            <button className='w-fit float-right h-fit' onClick={toggleSidebar}><SquareMenu color='white' size={32}/></button> :
-            <button className='w-fit float-right h-fit' onClick={toggleSidebar}><SquareX color='white' size={32}/></button>
-        }
-        {sidebarOpen &&
-            <SidebarMenus menuItems={menuItems}/> 
-        }
-        </aside>
-    )
-}
-
-
-

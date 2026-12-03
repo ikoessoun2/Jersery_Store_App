@@ -10,7 +10,7 @@ The custom user model authenticates by email. Email and phone number are unique.
 | `/api/users/admin/{id}/` | GET, PATCH | Retrieve or update an administrator. |
 | `/api/users/customer/{id}/` | GET, PATCH | Retrieve or update a customer. |
 
-The account management routes require the administrator role. The own-profile route requires a valid access cookie. Account creation accepts email, password, first name, last name, and phone number. New accounts use the model's default unverified email state. Collection responses use the configured page size of 20.
+The account management routes require the administrator role. The own-profile route requires a valid access cookie. Account creation accepts email, password, first name, last name, and phone number. New accounts start with an unverified email address. Request and confirm a message through the [verification flow](../../reference/guide.md#verify-an-email-address) before sign-in. Collection responses use the configured page size of 20.
 
 PATCH accepts contact details and `is_active`. Setting `is_active` to false keeps the record and blocks access, refresh, and login while the account is inactive. Role and password changes are outside this endpoint's writable fields. Detail requests return 404 if the account is missing or belongs to the other collection. Duplicate email or phone number returns 409.
 

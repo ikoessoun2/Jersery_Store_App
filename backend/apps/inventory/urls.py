@@ -1,9 +1,18 @@
+"""Mount public availability and administrator-owned inventory routes."""
 
-# from rest_framework.routers import DefaultRouter
+from django.urls import path
 
-# from .views import InventoryViewSet
+from .views import AdjustmentView, AvailabilityView, StockView
 
-# router = DefaultRouter()
-# router.register(r"inventory", InventoryViewSet, basename="inventory")
 
-# urlpatterns = router.urls
+urlpatterns = [
+    path(
+        "product-variants/<int:variant_id>/availability/",
+        AvailabilityView.as_view(), name="variant-availability",
+    ),
+    path("inventory/<int:variant_id>/", StockView.as_view(), name="inventory-stock"),
+    path(
+        "inventory/<int:variant_id>/adjustments/",
+        AdjustmentView.as_view(), name="inventory-adjustment",
+    ),
+]

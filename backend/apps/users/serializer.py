@@ -11,7 +11,7 @@ class AccountSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = (
-            "id", "email", "first_name", "last_name", "phone_number", "role", "is_active",
+            "id", "email", "first_name", "last_name", "phone_number", "role", "is_active", "email_is_verified",
         )
         read_only_fields = fields
 
@@ -73,7 +73,15 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     )
 
 
-class SessionDetailSerializer(serializers.Serializer):
-    """Describe the message returned by a session operation."""
 
-    detail = serializers.CharField()
+class EmailVerificationRequestSerializer(serializers.Serializer):
+    """Accept the email address to verify."""
+
+    email = serializers.EmailField()
+
+
+class EmailVerificationConfirmSerializer(serializers.Serializer):
+    """Validate the shape of the identifier and token delivered by email."""
+
+    uid = serializers.CharField(max_length=128)
+    token = serializers.CharField(max_length=128)

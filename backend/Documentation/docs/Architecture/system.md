@@ -7,7 +7,10 @@ Django routes requests to three entry points. The root route reads the compiled 
 | Home and sessions | Serve the frontend and handbook. Check login credentials and issue, rotate, or revoke JWT cookies. |
 | Catalog | Organize products by category. Connect variants to products and sizes. Keep image metadata with the product. |
 | Users | Store identity, role, verification, and activation state. Handle password recovery. Provide separate managed collections for administrators and customers and a read-only profile for the signed-in account. |
-| Inventory | Store one quantity record per variant. There is no mounted inventory API. |
+| Inventory | Expose stock availability, administrator counts, and auditable changes to stock per variant. |
+| Orders | Store customer carts, frozen order lines, and receipts. |
+| Payments | Record simulated payment outcomes. |
+| Checkout | Coordinate inventory holds, payments, order state, and receipts. |
 | PostgreSQL | Persist data and enforce uniqueness and protected relationships. Store token blacklist records. |
 
 ## How an API request works
@@ -20,6 +23,6 @@ Django routes requests to three entry points. The root route reads the compiled 
 
 ## Runtime configuration
 
-Local commands use `backend.settings.local` by default. That configuration connects to PostgreSQL, enables Django debug mode, and permits credentialed requests from the local frontend origin. The production settings module disables debug mode. Cookie behavior differs between login and refresh. See the [session guide](../reference/guide.md) for the current behavior.
+Local commands use `backend.settings.local` by default. That configuration connects to PostgreSQL, enables Django debug mode, and permits credentialed requests from the local frontend origin. The production settings module disables debug mode. Both login and refresh use the environment cookie policy. See the [session guide](../reference/guide.md) for the current behavior.
 
 The compiled frontend, Swagger UI assets, and MkDocs output are static files. Only the root view needs the frontend build. The API can be used independently.

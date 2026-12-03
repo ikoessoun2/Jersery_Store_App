@@ -2,31 +2,251 @@ openapi: 3.0.3
 info:
   title: Jersey Store API
   version: 1.0.0
-  description: Current catalog, cookie sessions, and administrator-managed accounts.
+  description: Catalog, accounts, stock, and the local mock checkout API.
 paths:
-  /:
+  /api/admin/dashboard/:
     get:
-      operationId: root_retrieve
+      operationId: api_admin_dashboard_retrieve
+      description: Return all metrics and recent order summaries in one request.
+      summary: Read dashboard metrics
+      tags:
+      - Backoffice
       security:
       - cookieJWT: []
-      - {}
       responses:
         '200':
-          description: Serve the compiled frontend
           content:
-            text/html:
+            application/json:
               schema:
-                type: string
-        '500':
-          description: The compiled index could not be opened.
-      summary: Serve the compiled frontend
+                $ref: '#/components/schemas/Dashboard'
+          description: ''
+        '401':
+          description: A valid access cookie is required.
+        '403':
+          description: An administrator account is required.
+  /api/admin/inventory/:
+    get:
+      operationId: api_admin_inventory_list
+      description: Return a page of administrator stock positions.
+      summary: Search and page stock positions
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: stock_status
+        schema:
+          type: string
+          enum:
+          - in
+          - low
+          - out
+        description: |-
+          * `in` - In stock
+          * `low` - Low stock
+          * `out` - Out of stock
       tags:
-      - Site
+      - Backoffice
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStaffStockList'
+          description: ''
+        '401':
+          description: A valid access cookie is required.
+        '403':
+          description: An administrator account is required.
+  /api/admin/orders/:
+    get:
+      operationId: api_admin_orders_list
+      description: Return a page of checkout orders and line snapshots.
+      summary: Search and page checkout orders
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: state
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - cart
+          - declined
+          - expired
+          - paid
+          - pending
+        description: |-
+          * `cart` - Cart
+          * `pending` - Pending payment
+          * `paid` - Paid
+          * `declined` - Declined
+          * `cancelled` - Cancelled
+          * `expired` - Expired
+      tags:
+      - Backoffice
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStaffOrderList'
+          description: ''
+        '401':
+          description: A valid access cookie is required.
+        '403':
+          description: An administrator account is required.
+  /api/admin/payments/:
+    get:
+      operationId: api_admin_payments_list
+      description: Return a page of recorded mock payments.
+      summary: Search and page simulated payments
+      parameters:
+      - in: query
+        name: outcome
+        schema:
+          type: string
+          enum:
+          - approved
+          - declined
+        description: |-
+          * `approved` - Approved
+          * `declined` - Declined
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - Backoffice
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStaffPaymentList'
+          description: ''
+        '401':
+          description: A valid access cookie is required.
+        '403':
+          description: An administrator account is required.
+  /api/admin/receipts/:
+    get:
+      operationId: api_admin_receipts_list
+      description: Return a page of receipts for read-only inspection.
+      summary: Search and page issued receipts
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - Backoffice
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStaffReceiptList'
+          description: ''
+        '401':
+          description: A valid access cookie is required.
+        '403':
+          description: An administrator account is required.
   /api/categories/:
     get:
       operationId: api_categories_list
+      description: Include page or page_size for a page envelope. Without either,
+        this returns an array.
+      summary: Search and list public records
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
       tags:
-      - Catalog
+      - 'Catalog: Categories'
       security:
       - cookieJWT: []
       - {}
@@ -35,18 +255,16 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Category'
+                $ref: '#/components/schemas/PaginatedCategoryList'
           description: ''
         '401':
-          description: A supplied access cookie was rejected.
-      summary: List categories
-      description: The catalog viewset allows unauthenticated reads and writes.
+          description: A valid access cookie is required for catalog writes.
     post:
       operationId: api_categories_create
+      description: Manage public categories and protect products that refer to them.
+      summary: Create a catalog record
       tags:
-      - Catalog
+      - 'Catalog: Categories'
       requestBody:
         content:
           application/json:
@@ -61,7 +279,6 @@ paths:
         required: true
       security:
       - cookieJWT: []
-      - {}
       responses:
         '201':
           content:
@@ -69,15 +286,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/Category'
           description: ''
+        '400':
+          description: The submitted fields or resource references are invalid.
         '401':
-          description: A supplied access cookie was rejected.
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
         '409':
-          description: Duplicate name or another failure handled by category creation.
-      summary: Create category
-      description: The catalog viewset allows unauthenticated reads and writes.
+          description: A duplicate value or protected relationship blocks the write.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
   /api/categories/{id}/:
     get:
       operationId: api_categories_retrieve
+      description: Manage public categories and protect products that refer to them.
+      summary: Retrieve a public record
       parameters:
       - in: path
         name: id
@@ -86,7 +315,7 @@ paths:
           pattern: ^\d+$
         required: true
       tags:
-      - Catalog
+      - 'Catalog: Categories'
       security:
       - cookieJWT: []
       - {}
@@ -98,13 +327,14 @@ paths:
                 $ref: '#/components/schemas/Category'
           description: ''
         '401':
-          description: A supplied access cookie was rejected.
+          description: A valid access cookie is required for catalog writes.
         '404':
-          description: Resource missing.
-      summary: Retrieve category
-      description: The catalog viewset allows unauthenticated reads and writes.
+          description: The resource does not exist in the active catalog.
     put:
       operationId: api_categories_update
+      description: Validate a complete payload and persist it through the shared update
+        path.
+      summary: Replace catalog fields
       parameters:
       - in: path
         name: id
@@ -112,8 +342,14 @@ paths:
           type: string
           pattern: ^\d+$
         required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
       tags:
-      - Catalog
+      - 'Catalog: Categories'
       requestBody:
         content:
           application/json:
@@ -128,7 +364,6 @@ paths:
         required: true
       security:
       - cookieJWT: []
-      - {}
       responses:
         '200':
           content:
@@ -136,16 +371,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/Category'
           description: ''
-        '401':
-          description: A supplied access cookie was rejected.
-        '404':
-          description: Resource missing.
         '400':
-          description: Request fields or referenced resources are invalid.
-      summary: Replace category
-      description: The catalog viewset allows unauthenticated reads and writes.
+          description: The submitted fields or resource references are invalid.
+        '404':
+          description: The resource does not exist in the active catalog.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
+        '409':
+          description: A duplicate value or protected relationship blocks the write.
     patch:
       operationId: api_categories_partial_update
+      description: Preserve omitted fields when writing a partial payload.
+      summary: Update supplied catalog fields
       parameters:
       - in: path
         name: id
@@ -153,8 +393,14 @@ paths:
           type: string
           pattern: ^\d+$
         required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
       tags:
-      - Catalog
+      - 'Catalog: Categories'
       requestBody:
         content:
           application/json:
@@ -168,7 +414,6 @@ paths:
               $ref: '#/components/schemas/PatchedCategoryRequest'
       security:
       - cookieJWT: []
-      - {}
       responses:
         '200':
           content:
@@ -176,18 +421,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/Category'
           description: ''
-        '401':
-          description: A supplied access cookie was rejected.
-        '404':
-          description: Resource missing.
         '400':
-          description: Request fields or referenced resources are invalid.
-        '500':
-          description: An omitted stored field can trigger a database error.
-      summary: Update category
-      description: The catalog viewset allows unauthenticated reads and writes.
+          description: The submitted fields or resource references are invalid.
+        '404':
+          description: The resource does not exist in the active catalog.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
+        '409':
+          description: A duplicate value or protected relationship blocks the write.
     delete:
       operationId: api_categories_destroy
+      description: Keep the target locked until its delete and relationship checks
+        complete.
+      summary: Delete a catalog record
       parameters:
       - in: path
         name: id
@@ -195,557 +444,177 @@ paths:
           type: string
           pattern: ^\d+$
         required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
       tags:
-      - Catalog
+      - 'Catalog: Categories'
       security:
       - cookieJWT: []
-      - {}
       responses:
         '204':
           description: No response body
-        '401':
-          description: A supplied access cookie was rejected.
         '404':
-          description: Resource missing.
+          description: The resource does not exist in the active catalog.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
         '409':
-          description: A product references this category.
-      summary: Delete category
-      description: The catalog viewset allows unauthenticated reads and writes.
-  /api/product-variants/:
-    get:
-      operationId: api_product_variants_list
-      tags:
-      - Catalog
-      security:
-      - cookieJWT: []
-      - {}
-      responses:
-        '200':
-          description: Unpaginated results using the current serializer.
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ProductVariant'
-        '401':
-          description: A supplied access cookie was rejected.
-        '500':
-          description: The serializer can fail when reading image fields from stored
-            variants.
-      summary: List product variants
-      description: The catalog viewset allows unauthenticated reads and writes. The
-        current serializer exposes image fields instead of the variant fields.
+          description: A duplicate value or protected relationship blocks the write.
+  /api/checkout/:
     post:
-      operationId: api_product_variants_create
+      operationId: api_checkout_create
+      description: Return the new pending order or the result of an earlier identical
+        start.
+      summary: Start checkout and reserve stock
       tags:
-      - Catalog
+      - Checkout
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ProductVariantRequest'
+              $ref: '#/components/schemas/CheckoutStartRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/ProductVariantRequest'
+              $ref: '#/components/schemas/CheckoutStartRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/ProductVariantRequest'
+              $ref: '#/components/schemas/CheckoutStartRequest'
         required: true
       security:
       - cookieJWT: []
-      - {}
-      responses:
-        '401':
-          description: A supplied access cookie was rejected.
-        '400':
-          description: Request fields or referenced resources are invalid.
-        '500':
-          description: The write action expects fields omitted by the serializer.
-      summary: Create product variant
-      description: The catalog viewset allows unauthenticated reads and writes. The
-        current serializer exposes image fields instead of the variant fields.
-  /api/product-variants/{id}/:
-    get:
-      operationId: api_product_variants_retrieve
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          pattern: ^\d+$
-        required: true
-      tags:
-      - Catalog
-      security:
-      - cookieJWT: []
-      - {}
       responses:
         '200':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProductVariant'
+                $ref: '#/components/schemas/Order'
           description: ''
-        '401':
-          description: A supplied access cookie was rejected.
-        '404':
-          description: Variant missing.
-        '500':
-          description: The serializer can fail when reading image fields from stored
-            variants.
-      summary: Retrieve product variant
-      description: The catalog viewset allows unauthenticated reads and writes. The
-        current serializer exposes image fields instead of the variant fields.
-    put:
-      operationId: api_product_variants_update
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          pattern: ^\d+$
-        required: true
-      tags:
-      - Catalog
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ProductVariantRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/ProductVariantRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/ProductVariantRequest'
-        required: true
-      security:
-      - cookieJWT: []
-      - {}
-      responses:
-        '401':
-          description: A supplied access cookie was rejected.
-        '400':
-          description: Request fields or referenced resources are invalid.
-        '500':
-          description: The write action expects fields omitted by the serializer.
-      summary: Replace product variant
-      description: The catalog viewset allows unauthenticated reads and writes. The
-        current serializer exposes image fields instead of the variant fields.
-    patch:
-      operationId: api_product_variants_partial_update
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          pattern: ^\d+$
-        required: true
-      tags:
-      - Catalog
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedProductVariantRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedProductVariantRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PatchedProductVariantRequest'
-      security:
-      - cookieJWT: []
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ProductVariant'
-          description: ''
-        '401':
-          description: A supplied access cookie was rejected.
-        '400':
-          description: Invalid fields or missing variant.
-        '500':
-          description: The serializer can fail when reading image fields from stored
-            variants.
-      summary: Update product variant
-      description: The catalog viewset allows unauthenticated reads and writes. The
-        current serializer exposes image fields instead of the variant fields.
-    delete:
-      operationId: api_product_variants_destroy
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          pattern: ^\d+$
-        required: true
-      tags:
-      - Catalog
-      security:
-      - cookieJWT: []
-      - {}
-      responses:
-        '204':
-          description: No response body
-        '401':
-          description: A supplied access cookie was rejected.
-        '404':
-          description: Variant missing.
-        '500':
-          description: An inventory record can prevent deletion.
-      summary: Delete product variant
-      description: The catalog viewset allows unauthenticated reads and writes.
-  /api/products/:
-    get:
-      operationId: api_products_list
-      tags:
-      - Catalog
-      security:
-      - cookieJWT: []
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Product'
-          description: ''
-        '401':
-          description: A supplied access cookie was rejected.
-        '404':
-          description: No non-deleted products exist.
-      summary: List products
-      description: The catalog viewset allows unauthenticated reads and writes.
-    post:
-      operationId: api_products_create
-      tags:
-      - Catalog
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ProductRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/ProductRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/ProductRequest'
-        required: true
-      security:
-      - cookieJWT: []
-      - {}
-      responses:
         '201':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Product'
+                $ref: '#/components/schemas/Order'
           description: ''
-        '401':
-          description: A supplied access cookie was rejected.
         '400':
-          description: Request fields or referenced resources are invalid.
-        '404':
-          description: The referenced category is unavailable.
-      summary: Create product
-      description: The catalog viewset allows unauthenticated reads and writes.
-  /api/products/{id}/:
-    get:
-      operationId: api_products_retrieve
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          pattern: ^\d+$
-        required: true
-      tags:
-      - Catalog
-      security:
-      - cookieJWT: []
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Product'
-          description: ''
-        '401':
-          description: A supplied access cookie was rejected.
-        '404':
-          description: Resource missing.
-      summary: Retrieve product
-      description: The catalog viewset allows unauthenticated reads and writes.
-    patch:
-      operationId: api_products_partial_update
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          pattern: ^\d+$
-        required: true
-      tags:
-      - Catalog
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedProductRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedProductRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PatchedProductRequest'
-      security:
-      - cookieJWT: []
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Product'
-          description: ''
-        '401':
-          description: A supplied access cookie was rejected.
-        '404':
-          description: Resource missing.
-        '400':
-          description: Request fields or referenced resources are invalid.
+          description: Invalid checkout input or an empty cart.
         '409':
-          description: Another product uses this name.
-      summary: Update product
-      description: The catalog viewset allows unauthenticated reads and writes.
-    delete:
-      operationId: api_products_destroy
+          description: Stock is unavailable or the order cannot make this transition.
+        '503':
+          description: The local payment simulator is disabled.
+        '401':
+          description: Sign in with a valid access cookie.
+        '403':
+          description: This operation requires a customer account. Missing or invalid
+            CSRF protection also returns 403.
       parameters:
-      - in: path
-        name: id
+      - name: X-CSRFToken
+        in: header
+        required: true
         schema:
           type: string
-          pattern: ^\d+$
-        required: true
-      tags:
-      - Catalog
-      security:
-      - cookieJWT: []
-      - {}
-      responses:
-        '204':
-          description: No response body
-        '401':
-          description: A supplied access cookie was rejected.
-        '404':
-          description: Resource missing.
-      summary: Delete product
-      description: The catalog viewset allows unauthenticated reads and writes.
-  /api/sizes/:
-    get:
-      operationId: api_sizes_list
-      tags:
-      - Catalog
-      security:
-      - cookieJWT: []
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Size'
-          description: ''
-        '401':
-          description: A supplied access cookie was rejected.
-      summary: List sizes
-      description: The catalog viewset allows unauthenticated reads and writes.
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+  /api/checkout/{order_id}/cancel/:
     post:
-      operationId: api_sizes_create
+      operationId: api_checkout_cancel_create
+      description: Return the cancelled order after releasing its holds.
+      summary: Cancel checkout and release stock
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
       tags:
-      - Catalog
+      - Checkout
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '404':
+          description: No accessible record matches the requested identifier.
+        '409':
+          description: Stock is unavailable or the order cannot make this transition.
+        '401':
+          description: Sign in with a valid access cookie.
+        '403':
+          description: This operation requires a customer account. Missing or invalid
+            CSRF protection also returns 403.
+  /api/checkout/{order_id}/complete/:
+    post:
+      operationId: api_checkout_complete_create
+      description: Commit the simulated result without accepting payment credentials.
+      summary: Simulate the payment result
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - Checkout
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/SizeRequest'
+              $ref: '#/components/schemas/MockPaymentOutcomeRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/SizeRequest'
+              $ref: '#/components/schemas/MockPaymentOutcomeRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/SizeRequest'
+              $ref: '#/components/schemas/MockPaymentOutcomeRequest'
         required: true
       security:
       - cookieJWT: []
-      - {}
       responses:
-        '201':
+        '200':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Size'
+                $ref: '#/components/schemas/Order'
           description: ''
-        '401':
-          description: A supplied access cookie was rejected.
         '400':
-          description: Request fields or referenced resources are invalid.
+          description: Invalid checkout input or an empty cart.
+        '404':
+          description: No accessible record matches the requested identifier.
         '409':
-          description: A conflicting size name was detected by the service.
-      summary: Create size
-      description: The catalog viewset allows unauthenticated reads and writes.
-  /api/sizes/{id}/:
+          description: Stock is unavailable or the order cannot make this transition.
+        '503':
+          description: The local payment simulator is disabled.
+        '401':
+          description: Sign in with a valid access cookie.
+        '403':
+          description: This operation requires a customer account. Missing or invalid
+            CSRF protection also returns 403.
+  /api/communication/colleagues/:
     get:
-      operationId: api_sizes_retrieve
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          pattern: ^\d+$
-        required: true
-      tags:
-      - Catalog
-      security:
-      - cookieJWT: []
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Size'
-          description: ''
-        '401':
-          description: A supplied access cookie was rejected.
-        '404':
-          description: Resource missing.
-      summary: Retrieve size
-      description: The catalog viewset allows unauthenticated reads and writes.
-    put:
-      operationId: api_sizes_update
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          pattern: ^\d+$
-        required: true
-      tags:
-      - Catalog
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SizeRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/SizeRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/SizeRequest'
-        required: true
-      security:
-      - cookieJWT: []
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Size'
-          description: ''
-        '401':
-          description: A supplied access cookie was rejected.
-        '404':
-          description: Resource missing.
-        '400':
-          description: Request fields or referenced resources are invalid.
-        '409':
-          description: A conflicting size name was detected by the service.
-      summary: Replace size
-      description: The catalog viewset allows unauthenticated reads and writes.
-    patch:
-      operationId: api_sizes_partial_update
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          pattern: ^\d+$
-        required: true
-      tags:
-      - Catalog
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedSizeRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedSizeRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PatchedSizeRequest'
-      security:
-      - cookieJWT: []
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Size'
-          description: ''
-        '401':
-          description: A supplied access cookie was rejected.
-        '404':
-          description: Resource missing.
-        '400':
-          description: Request fields or referenced resources are invalid.
-        '409':
-          description: A conflicting size name was detected by the service.
-      summary: Update size
-      description: The catalog viewset allows unauthenticated reads and writes.
-    delete:
-      operationId: api_sizes_destroy
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          pattern: ^\d+$
-        required: true
-      tags:
-      - Catalog
-      security:
-      - cookieJWT: []
-      - {}
-      responses:
-        '401':
-          description: A supplied access cookie was rejected.
-        '500':
-          description: The current view references a missing service method.
-      summary: Delete size
-      description: The catalog viewset allows unauthenticated reads and writes.
-  /api/users/admin/:
-    get:
-      operationId: api_users_admin_list
-      description: Requires an administrator access cookie. Operates on administrator
-        accounts only. Manage administrator accounts and preserve the administrator
-        creation path.
-      summary: List accounts in this role
+      operationId: api_communication_colleagues_list
+      description: List searchable active colleagues for the private-chat picker.
       parameters:
       - name: ordering
         required: false
@@ -759,6 +628,723 @@ paths:
         description: A page number within the paginated result set.
         schema:
           type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Search active administrators by name or email.
+      tags:
+      - Communication
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedColleagueList'
+          description: ''
+  /api/communication/conversations/:
+    get:
+      operationId: api_communication_conversations_list
+      description: List the caller's visible conversations, with the most recent activity
+        first.
+      parameters:
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - direct
+          - support
+        description: Optional conversation category.
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: cookie
+        name: store_support
+        schema:
+          type: string
+        description: Guest identity issued by POST /api/communication/support/.
+      tags:
+      - Communication
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedConversationList'
+          description: ''
+  /api/communication/conversations/{thread_id}/:
+    get:
+      operationId: api_communication_conversations_retrieve
+      description: Return the conversation only if the caller can view it.
+      parameters:
+      - in: cookie
+        name: store_support
+        schema:
+          type: string
+        description: Guest identity issued by POST /api/communication/support/.
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Communication
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+          description: ''
+        '404':
+          description: No response body
+  /api/communication/conversations/{thread_id}/messages/:
+    get:
+      operationId: api_communication_conversations_messages_list
+      description: Return one page of visible conversation history.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: cookie
+        name: store_support
+        schema:
+          type: string
+        description: Guest identity issued by POST /api/communication/support/.
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Communication
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMessageList'
+          description: ''
+    post:
+      operationId: api_communication_conversations_messages_create
+      description: Store a new message or replay an identical send.
+      parameters:
+      - in: cookie
+        name: store_support
+        schema:
+          type: string
+        description: Guest identity issued by POST /api/communication/support/.
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - Communication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SendRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SendRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+          description: ''
+        '400':
+          description: No response body
+        '404':
+          description: No response body
+        '409':
+          description: No response body
+        '429':
+          description: No response body
+        '403':
+          description: Missing or invalid CSRF token, or an untrusted request origin.
+  /api/communication/direct/:
+    post:
+      operationId: api_communication_direct_create
+      description: Validate the selected colleague and return the private thread.
+      tags:
+      - Communication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DirectRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DirectRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DirectRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+          description: ''
+        '404':
+          description: No response body
+        '403':
+          description: Missing or invalid CSRF token, or an untrusted request origin.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+  /api/communication/notifications/:
+    get:
+      operationId: api_communication_notifications_list
+      description: List persistent notifications belonging to the current recipient.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: cookie
+        name: store_support
+        schema:
+          type: string
+        description: Guest identity issued by POST /api/communication/support/.
+      - in: query
+        name: unread
+        schema:
+          type: boolean
+        description: Pass true to show only unread notifications.
+      tags:
+      - Communication
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotificationList'
+          description: ''
+  /api/communication/notifications/{notice_id}/read/:
+    post:
+      operationId: api_communication_notifications_read_create
+      description: Keep the original read timestamp on retries and refresh other open
+        tabs.
+      parameters:
+      - in: path
+        name: notice_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: cookie
+        name: store_support
+        schema:
+          type: string
+        description: Guest identity issued by POST /api/communication/support/.
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - Communication
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+        '401':
+          description: No response body
+        '404':
+          description: No response body
+        '403':
+          description: Missing or invalid CSRF token, or an untrusted request origin.
+  /api/communication/notifications/unread/:
+    get:
+      operationId: api_communication_notifications_unread_retrieve
+      description: Count unread notifications for the verified recipient.
+      parameters:
+      - in: cookie
+        name: store_support
+        schema:
+          type: string
+        description: Guest identity issued by POST /api/communication/support/.
+      tags:
+      - Communication
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unread'
+          description: ''
+        '401':
+          description: No response body
+  /api/communication/support/:
+    post:
+      operationId: api_communication_support_create
+      description: Issue a guest cookie on first contact and reuse the thread on later
+        calls.
+      parameters:
+      - in: cookie
+        name: store_support
+        schema:
+          type: string
+        description: Guest identity issued by POST /api/communication/support/.
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - Communication
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+          description: ''
+        '403':
+          description: No response body Missing or invalid CSRF protection also returns
+            403.
+        '429':
+          description: No response body
+  /api/csrf/:
+    get:
+      operationId: api_csrf_retrieve
+      description: Set the cookie through Django middleware and return a non-cacheable
+        masked token.
+      summary: Get a browser CSRF token
+      tags:
+      - Authentication
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrowserCsrfToken'
+          description: ''
+  /api/inventory/{variant_id}/:
+    get:
+      operationId: api_inventory_retrieve
+      description: Return zero when an active variant has no inventory row.
+      summary: Read exact stock on hand
+      parameters:
+      - in: path
+        name: variant_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - 'Inventory: Stock Management'
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stock'
+          description: ''
+        '401':
+          description: A valid access cookie is required.
+        '403':
+          description: Only administrators can access exact stock and adjustments.
+        '404':
+          description: The variant is missing or belongs to a deleted product.
+  /api/inventory/{variant_id}/adjustments/:
+    post:
+      operationId: api_inventory_adjustments_create
+      description: Record one adjustment or return the previously committed result.
+      summary: Record an inventory adjustment
+      parameters:
+      - in: path
+        name: variant_id
+        schema:
+          type: integer
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - 'Inventory: Stock Management'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdjustmentRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdjustmentRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdjustmentRequestRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Adjustment'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Adjustment'
+          description: ''
+        '400':
+          description: The adjustment payload is invalid.
+        '401':
+          description: A valid access cookie is required.
+        '403':
+          description: Only administrators can access exact stock and adjustments.
+            Missing or invalid CSRF protection also returns 403.
+        '404':
+          description: The variant is missing or belongs to a deleted product.
+        '409':
+          description: The resulting balance or idempotency key conflicts.
+  /api/orders/:
+    get:
+      operationId: api_orders_list
+      description: List only the signed-in customer's checkout orders, newest first.
+      summary: List your orders
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: state
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - declined
+          - expired
+          - paid
+          - pending
+        description: |-
+          * `pending` - Pending payment
+          * `paid` - Paid
+          * `declined` - Declined
+          * `cancelled` - Cancelled
+          * `expired` - Expired
+      tags:
+      - Orders
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrderHistoryList'
+          description: ''
+  /api/orders/{order_id}/:
+    get:
+      operationId: api_orders_retrieve
+      description: Return one of the customer's checkout orders.
+      summary: Read your order
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Orders and Receipts
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '404':
+          description: No accessible record matches the requested identifier.
+        '401':
+          description: Sign in with a valid access cookie.
+        '403':
+          description: This operation requires a customer account.
+  /api/orders/{order_id}/receipt/:
+    get:
+      operationId: api_orders_receipt_retrieve
+      description: Return the stored receipt, or 404 before one has been issued.
+      summary: Read your order receipt
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Orders and Receipts
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          description: ''
+        '404':
+          description: No accessible record matches the requested identifier.
+        '401':
+          description: Sign in with a valid access cookie.
+        '403':
+          description: This operation requires a customer account.
+  /api/orders/cart/:
+    get:
+      operationId: api_orders_cart_retrieve
+      description: Return the customer's cart without creating one.
+      summary: Read your cart
+      tags:
+      - Cart
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+          description: ''
+        '401':
+          description: Sign in with a valid access cookie.
+        '403':
+          description: This operation requires a customer account.
+  /api/orders/cart/lines/{variant_id}/:
+    put:
+      operationId: api_orders_cart_lines_update
+      description: Store the desired quantity. Zero removes the line.
+      summary: Set an item quantity in your cart
+      parameters:
+      - in: path
+        name: variant_id
+        schema:
+          type: integer
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - Cart
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartLineWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CartLineWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CartLineWriteRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+          description: ''
+        '400':
+          description: Invalid quantity.
+        '404':
+          description: No accessible record matches the requested identifier.
+        '401':
+          description: Sign in with a valid access cookie.
+        '403':
+          description: This operation requires a customer account. Missing or invalid
+            CSRF protection also returns 403.
+  /api/product-images/:
+    get:
+      operationId: api_product_images_list
+      description: Include page or page_size for a page envelope. Without either,
+        this returns an array.
+      summary: Search and list public records
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: product
+        schema:
+          type: integer
       - name: search
         required: false
         in: query
@@ -766,7 +1352,994 @@ paths:
         schema:
           type: string
       tags:
-      - Administrator accounts
+      - 'Catalog: Images'
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductImageList'
+          description: ''
+        '401':
+          description: A valid access cookie is required for catalog writes.
+    post:
+      operationId: api_product_images_create
+      description: Expose product images publicly and accept multipart uploads from
+        administrators.
+      summary: Create a catalog record
+      tags:
+      - 'Catalog: Images'
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductImageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductImageRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductImageRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductImage'
+          description: ''
+        '400':
+          description: The submitted fields or resource references are invalid.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
+        '409':
+          description: A duplicate value or protected relationship blocks the write.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+  /api/product-images/{id}/:
+    get:
+      operationId: api_product_images_retrieve
+      description: Expose product images publicly and accept multipart uploads from
+        administrators.
+      summary: Retrieve a public record
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - 'Catalog: Images'
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductImage'
+          description: ''
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '404':
+          description: The resource does not exist in the active catalog.
+    put:
+      operationId: api_product_images_update
+      description: Validate a complete payload and persist it through the shared update
+        path.
+      summary: Replace catalog fields
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - 'Catalog: Images'
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductImageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductImageRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductImageRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductImage'
+          description: ''
+        '400':
+          description: The submitted fields or resource references are invalid.
+        '404':
+          description: The resource does not exist in the active catalog.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
+        '409':
+          description: A duplicate value or protected relationship blocks the write.
+    patch:
+      operationId: api_product_images_partial_update
+      description: Preserve omitted fields when writing a partial payload.
+      summary: Update supplied catalog fields
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - 'Catalog: Images'
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProductImageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProductImageRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProductImageRequest'
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductImage'
+          description: ''
+        '400':
+          description: The submitted fields or resource references are invalid.
+        '404':
+          description: The resource does not exist in the active catalog.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
+        '409':
+          description: A duplicate value or protected relationship blocks the write.
+    delete:
+      operationId: api_product_images_destroy
+      description: Keep the target locked until its delete and relationship checks
+        complete.
+      summary: Delete a catalog record
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - 'Catalog: Images'
+      security:
+      - cookieJWT: []
+      responses:
+        '204':
+          description: No response body
+        '404':
+          description: The resource does not exist in the active catalog.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
+        '409':
+          description: A duplicate value or protected relationship blocks the write.
+  /api/product-variants/:
+    get:
+      operationId: api_product_variants_list
+      description: Include page or page_size for a page envelope. Without either,
+        this returns an array.
+      summary: Search and list public records
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: product
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: size
+        schema:
+          type: integer
+      tags:
+      - 'Catalog: Variants'
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductVariantList'
+          description: ''
+        '401':
+          description: A valid access cookie is required for catalog writes.
+    post:
+      operationId: api_product_variants_create
+      description: Manage variants and exclude variants whose products are soft-deleted.
+      summary: Create a catalog record
+      tags:
+      - 'Catalog: Variants'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductVariantRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductVariantRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductVariantRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductVariant'
+          description: ''
+        '400':
+          description: The submitted fields or resource references are invalid.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
+        '409':
+          description: A duplicate value or protected relationship blocks the write.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+  /api/product-variants/{id}/:
+    get:
+      operationId: api_product_variants_retrieve
+      description: Manage variants and exclude variants whose products are soft-deleted.
+      summary: Retrieve a public record
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - 'Catalog: Variants'
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductVariant'
+          description: ''
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '404':
+          description: The resource does not exist in the active catalog.
+    put:
+      operationId: api_product_variants_update
+      description: Validate a complete payload and persist it through the shared update
+        path.
+      summary: Replace catalog fields
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - 'Catalog: Variants'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductVariantRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductVariantRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductVariantRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductVariant'
+          description: ''
+        '400':
+          description: The submitted fields or resource references are invalid.
+        '404':
+          description: The resource does not exist in the active catalog.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
+        '409':
+          description: A duplicate value or protected relationship blocks the write.
+    patch:
+      operationId: api_product_variants_partial_update
+      description: Preserve omitted fields when writing a partial payload.
+      summary: Update supplied catalog fields
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - 'Catalog: Variants'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProductVariantRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProductVariantRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProductVariantRequest'
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductVariant'
+          description: ''
+        '400':
+          description: The submitted fields or resource references are invalid.
+        '404':
+          description: The resource does not exist in the active catalog.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
+        '409':
+          description: A duplicate value or protected relationship blocks the write.
+    delete:
+      operationId: api_product_variants_destroy
+      description: Keep the target locked until its delete and relationship checks
+        complete.
+      summary: Delete a catalog record
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - 'Catalog: Variants'
+      security:
+      - cookieJWT: []
+      responses:
+        '204':
+          description: No response body
+        '404':
+          description: The resource does not exist in the active catalog.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
+        '409':
+          description: A duplicate value or protected relationship blocks the write.
+  /api/product-variants/{variant_id}/availability/:
+    get:
+      operationId: api_product_variants_availability_retrieve
+      description: Available units exclude live checkout reservations.
+      summary: Read public stock availability
+      parameters:
+      - in: path
+        name: variant_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - 'Inventory: Availability'
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Availability'
+          description: ''
+        '401':
+          description: A valid access cookie is required.
+        '404':
+          description: The variant is missing or belongs to a deleted product.
+  /api/products/:
+    get:
+      operationId: api_products_list
+      description: Include page or page_size for a page envelope. Without either,
+        this returns an array.
+      summary: Search and list public records
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: integer
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - 'Catalog: Products'
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductList'
+          description: ''
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '404':
+          description: The resource does not exist in the active catalog.
+    post:
+      operationId: api_products_create
+      description: Manage active products with PATCH and retain their soft-deleted
+        rows.
+      summary: Create a catalog record
+      tags:
+      - 'Catalog: Products'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '400':
+          description: The submitted fields or resource references are invalid.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
+        '409':
+          description: A duplicate value or protected relationship blocks the write.
+        '404':
+          description: The category is unavailable.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+  /api/products/{id}/:
+    get:
+      operationId: api_products_retrieve
+      description: Manage active products with PATCH and retain their soft-deleted
+        rows.
+      summary: Retrieve a public record
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - 'Catalog: Products'
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '404':
+          description: The resource does not exist in the active catalog.
+    patch:
+      operationId: api_products_partial_update
+      description: Preserve omitted fields when writing a partial payload.
+      summary: Update supplied catalog fields
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - 'Catalog: Products'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProductRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProductRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProductRequest'
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '400':
+          description: The submitted fields or resource references are invalid.
+        '404':
+          description: The resource does not exist in the active catalog.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
+        '409':
+          description: A duplicate value or protected relationship blocks the write.
+    delete:
+      operationId: api_products_destroy
+      description: Keep the target locked until its delete and relationship checks
+        complete.
+      summary: Delete a catalog record
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - 'Catalog: Products'
+      security:
+      - cookieJWT: []
+      responses:
+        '204':
+          description: No response body
+        '404':
+          description: The resource does not exist in the active catalog.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
+        '409':
+          description: A duplicate value or protected relationship blocks the write.
+  /api/sizes/:
+    get:
+      operationId: api_sizes_list
+      description: Include page or page_size for a page envelope. Without either,
+        this returns an array.
+      summary: Search and list public records
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - 'Catalog: Sizes'
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSizeList'
+          description: ''
+        '401':
+          description: A valid access cookie is required for catalog writes.
+    post:
+      operationId: api_sizes_create
+      description: Manage reusable size labels and protect variant references.
+      summary: Create a catalog record
+      tags:
+      - 'Catalog: Sizes'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SizeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SizeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SizeRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Size'
+          description: ''
+        '400':
+          description: The submitted fields or resource references are invalid.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
+        '409':
+          description: A duplicate value or protected relationship blocks the write.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+  /api/sizes/{id}/:
+    get:
+      operationId: api_sizes_retrieve
+      description: Manage reusable size labels and protect variant references.
+      summary: Retrieve a public record
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - 'Catalog: Sizes'
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Size'
+          description: ''
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '404':
+          description: The resource does not exist in the active catalog.
+    put:
+      operationId: api_sizes_update
+      description: Validate a complete payload and persist it through the shared update
+        path.
+      summary: Replace catalog fields
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - 'Catalog: Sizes'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SizeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SizeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SizeRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Size'
+          description: ''
+        '400':
+          description: The submitted fields or resource references are invalid.
+        '404':
+          description: The resource does not exist in the active catalog.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
+        '409':
+          description: A duplicate value or protected relationship blocks the write.
+    patch:
+      operationId: api_sizes_partial_update
+      description: Preserve omitted fields when writing a partial payload.
+      summary: Update supplied catalog fields
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - 'Catalog: Sizes'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSizeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSizeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSizeRequest'
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Size'
+          description: ''
+        '400':
+          description: The submitted fields or resource references are invalid.
+        '404':
+          description: The resource does not exist in the active catalog.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
+        '409':
+          description: A duplicate value or protected relationship blocks the write.
+    delete:
+      operationId: api_sizes_destroy
+      description: Keep the target locked until its delete and relationship checks
+        complete.
+      summary: Delete a catalog record
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - 'Catalog: Sizes'
+      security:
+      - cookieJWT: []
+      responses:
+        '204':
+          description: No response body
+        '404':
+          description: The resource does not exist in the active catalog.
+        '401':
+          description: A valid access cookie is required for catalog writes.
+        '403':
+          description: Only administrators can modify the catalog. Missing or invalid
+            CSRF protection also returns 403.
+        '409':
+          description: A duplicate value or protected relationship blocks the write.
+  /api/users/admin/:
+    get:
+      operationId: api_users_admin_list
+      description: Manage administrator accounts and preserve the administrator creation
+        path.
+      summary: List accounts in this role
+      parameters:
+      - in: query
+        name: email_is_verified
+        schema:
+          type: boolean
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - Administrator Accounts
       security:
       - cookieJWT: []
       responses:
@@ -782,12 +2355,11 @@ paths:
           description: The authenticated account must be an administrator.
     post:
       operationId: api_users_admin_create
-      description: Requires an administrator access cookie. Operates on administrator
-        accounts only. Validate the submitted details and return the created account
-        without its password.
+      description: Validate the submitted details and return the created account without
+        its password.
       summary: Create an account in this role
       tags:
-      - Administrator accounts
+      - Administrator Accounts
       requestBody:
         content:
           application/json:
@@ -818,13 +2390,20 @@ paths:
         '401':
           description: A valid access cookie is required.
         '403':
-          description: The authenticated account must be an administrator.
+          description: The authenticated account must be an administrator. Missing
+            or invalid CSRF protection also returns 403.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
   /api/users/admin/{id}/:
     get:
       operationId: api_users_admin_retrieve
-      description: Requires an administrator access cookie. Operates on administrator
-        accounts only. Manage administrator accounts and preserve the administrator
-        creation path.
+      description: Manage administrator accounts and preserve the administrator creation
+        path.
       summary: Retrieve an account in this role
       parameters:
       - in: path
@@ -834,7 +2413,7 @@ paths:
           pattern: ^[0-9]+$
         required: true
       tags:
-      - Administrator accounts
+      - Administrator Accounts
       security:
       - cookieJWT: []
       responses:
@@ -852,8 +2431,7 @@ paths:
           description: The authenticated account must be an administrator.
     patch:
       operationId: api_users_admin_partial_update
-      description: Requires an administrator access cookie. Operates on administrator
-        accounts only. Set is_active to false to deactivate the account and deny further
+      description: Set is_active to false to deactivate the account and deny further
         login, access, and refresh.
       summary: Update contact details or activation state
       parameters:
@@ -863,8 +2441,14 @@ paths:
           type: string
           pattern: ^[0-9]+$
         required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
       tags:
-      - Administrator accounts
+      - Administrator Accounts
       requestBody:
         content:
           application/json:
@@ -894,24 +2478,32 @@ paths:
         '401':
           description: A valid access cookie is required.
         '403':
-          description: The authenticated account must be an administrator.
+          description: The authenticated account must be an administrator. Missing
+            or invalid CSRF protection also returns 403.
   /api/users/customer/:
     get:
       operationId: api_users_customer_list
-      description: Requires an administrator access cookie. Operates on customer accounts
-        only. Allow administrators to manage customer accounts.
+      description: Allow administrators to manage customer accounts.
       summary: List accounts in this role
       parameters:
-      - name: ordering
-        required: false
-        in: query
-        description: Which field to use when ordering the results.
+      - in: query
+        name: email_is_verified
         schema:
-          type: string
+          type: boolean
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
       - name: page
         required: false
         in: query
         description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
         schema:
           type: integer
       - name: search
@@ -921,7 +2513,7 @@ paths:
         schema:
           type: string
       tags:
-      - Customer accounts
+      - Customer Accounts
       security:
       - cookieJWT: []
       responses:
@@ -937,12 +2529,11 @@ paths:
           description: The authenticated account must be an administrator.
     post:
       operationId: api_users_customer_create
-      description: Requires an administrator access cookie. Operates on customer accounts
-        only. Validate the submitted details and return the created account without
+      description: Validate the submitted details and return the created account without
         its password.
       summary: Create an account in this role
       tags:
-      - Customer accounts
+      - Customer Accounts
       requestBody:
         content:
           application/json:
@@ -973,12 +2564,19 @@ paths:
         '401':
           description: A valid access cookie is required.
         '403':
-          description: The authenticated account must be an administrator.
+          description: The authenticated account must be an administrator. Missing
+            or invalid CSRF protection also returns 403.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
   /api/users/customer/{id}/:
     get:
       operationId: api_users_customer_retrieve
-      description: Requires an administrator access cookie. Operates on customer accounts
-        only. Allow administrators to manage customer accounts.
+      description: Allow administrators to manage customer accounts.
       summary: Retrieve an account in this role
       parameters:
       - in: path
@@ -988,7 +2586,7 @@ paths:
           pattern: ^[0-9]+$
         required: true
       tags:
-      - Customer accounts
+      - Customer Accounts
       security:
       - cookieJWT: []
       responses:
@@ -1006,9 +2604,8 @@ paths:
           description: The authenticated account must be an administrator.
     patch:
       operationId: api_users_customer_partial_update
-      description: Requires an administrator access cookie. Operates on customer accounts
-        only. Set is_active to false to deactivate the account and deny further login,
-        access, and refresh.
+      description: Set is_active to false to deactivate the account and deny further
+        login, access, and refresh.
       summary: Update contact details or activation state
       parameters:
       - in: path
@@ -1017,8 +2614,14 @@ paths:
           type: string
           pattern: ^[0-9]+$
         required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
       tags:
-      - Customer accounts
+      - Customer Accounts
       requestBody:
         content:
           application/json:
@@ -1048,138 +2651,88 @@ paths:
         '401':
           description: A valid access cookie is required.
         '403':
-          description: The authenticated account must be an administrator.
-  /login/:
+          description: The authenticated account must be an administrator. Missing
+            or invalid CSRF protection also returns 403.
+  /api/users/email-verification/:
     post:
-      operationId: login_create
+      operationId: api_users_email_verification_create
+      description: Validate the input and attempt delivery without returning account
+        state.
+      summary: Request an email verification message
       tags:
-      - Sessions
-      responses:
-        '200':
-          description: Session operation succeeded.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SessionDetail'
-          headers:
-            Set-Cookie:
-              description: Issues access_token and refresh_token as HttpOnly SameSite=Lax
-                cookies on /.
-              schema:
-                type: string
-        '401':
-          description: Credentials or session token rejected.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SessionDetail'
-        '400':
-          description: Missing or malformed credentials.
-      summary: Sign in
-      description: Requires an active, verified account.
-      security: []
+      - Email Verification
       requestBody:
-        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/LoginRequest'
-  /official-docs/:
-    get:
-      operationId: official_docs_retrieve
-      tags:
-      - Site
+              $ref: '#/components/schemas/EmailVerificationRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailVerificationRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailVerificationRequestRequest'
+        required: true
       security:
-      - cookieJWT: []
       - {}
       responses:
-        '200':
-          description: Serve the backend handbook
+        '202':
           content:
-            text/html:
+            application/json:
               schema:
-                type: string
-        '404':
-          description: Page or asset missing.
-      summary: Serve the backend handbook
-  /official-docs/{page}:
-    get:
-      operationId: official_docs_retrieve_2
+                $ref: '#/components/schemas/SessionDetail'
+          description: ''
+        '400':
+          description: The email field is missing or invalid.
+        '403':
+          description: Missing or invalid CSRF token, or an untrusted request origin.
       parameters:
-      - in: path
-        name: page
+      - name: X-CSRFToken
+        in: header
+        required: true
         schema:
           type: string
-        required: true
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+  /api/users/email-verification/confirm/:
+    post:
+      operationId: api_users_email_verification_confirm_create
+      description: Redeem the token and return confirmation without issuing session
+        cookies.
+      summary: Confirm an email address
       tags:
-      - Site
+      - Email Verification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailVerificationConfirmRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailVerificationConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailVerificationConfirmRequest'
+        required: true
       security:
-      - cookieJWT: []
       - {}
       responses:
         '200':
-          description: Serve a handbook page or asset
-          content:
-            '*/*':
-              schema:
-                type: string
-        '404':
-          description: Page or asset missing.
-      summary: Serve a handbook page or asset
-  /token/logout/:
-    post:
-      operationId: token_logout_create
-      description: Blacklists a valid refresh token. An access token is optional.
-      tags:
-      - Sessions
-      responses:
-        '200':
-          description: Session operation succeeded.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/SessionDetail'
-          headers:
-            Set-Cookie:
-              description: Expires both session cookies.
-              schema:
-                type: string
-        '401':
-          description: Credentials or session token rejected.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SessionDetail'
-      summary: Sign out
-      security:
-      - refreshCookie: []
-  /token/refresh/:
-    post:
-      operationId: token_refresh_create
-      description: Requires a valid refresh cookie for an active account.
-      tags:
-      - Sessions
-      responses:
-        '200':
-          description: Session operation succeeded.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SessionDetail'
-          headers:
-            Set-Cookie:
-              description: Issues a new access cookie and rotates the refresh cookie.
-              schema:
-                type: string
-        '401':
-          description: Credentials or session token rejected.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SessionDetail'
-      summary: Refresh session
-      security:
-      - refreshCookie: []
+          description: ''
+        '400':
+          description: The verification link is invalid, expired, or used.
+        '403':
+          description: Missing or invalid CSRF token, or an untrusted request origin.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
   /api/users/me/:
     get:
       operationId: api_users_me_retrieve
@@ -1187,7 +2740,7 @@ paths:
         account ID.
       summary: Read your own profile
       tags:
-      - Profiles
+      - My Account
       security:
       - cookieJWT: []
       responses:
@@ -1199,13 +2752,104 @@ paths:
           description: ''
         '401':
           description: A valid access cookie is required.
+  /api/users/register/:
+    post:
+      operationId: api_users_register_create
+      description: Create an unverified non-staff account and return the same response
+        for duplicates.
+      summary: Register a customer account
+      tags:
+      - Customer Accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AccountCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AccountCreateRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionDetail'
+          description: ''
+        '400':
+          description: Invalid contact details or password.
+        '429':
+          description: Registration rate limit reached.
+        '403':
+          description: Missing or invalid CSRF token, or an untrusted request origin.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+  /login/:
+    post:
+      operationId: login_create
+      description: Issue cookie tokens for an active, verified account with valid
+        credentials.
+      summary: Sign in
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: Issues, rotates, or expires the access and refresh cookies.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionDetail'
+          description: ''
+        '400':
+          description: The submitted email or password is invalid.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionDetail'
+          description: Credentials or the refresh token were rejected.
+        '403':
+          description: Missing or invalid CSRF token, or an untrusted request origin.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
   /password-reset/:
     post:
       operationId: password_reset_create
       description: Returns the same acknowledgement for any valid email address.
       summary: Request a password reset
       tags:
-      - Sessions
+      - Password Recovery
       requestBody:
         content:
           application/json:
@@ -1229,6 +2873,15 @@ paths:
           description: ''
         '400':
           description: The email field is missing or invalid.
+        '403':
+          description: Missing or invalid CSRF token, or an untrusted request origin.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
   /password-reset/confirm/:
     post:
       operationId: password_reset_confirm_create
@@ -1236,7 +2889,7 @@ paths:
         to HTTP 400.
       summary: Confirm a password reset
       tags:
-      - Sessions
+      - Password Recovery
       requestBody:
         content:
           application/json:
@@ -1260,6 +2913,111 @@ paths:
           description: ''
         '400':
           description: Invalid, expired, or used link, or rejected password.
+        '403':
+          description: Missing or invalid CSRF token, or an untrusted request origin.
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+  /token/logout/:
+    post:
+      operationId: token_logout_create
+      description: |-
+        Validate and blacklist the refresh token, then instruct
+        the browser to delete both authentication cookies.
+
+        Returns:
+            200 OK: Logout successful.
+            401 Unauthorized: Refresh token is missing or invalid.
+      summary: Sign out
+      parameters:
+      - in: cookie
+        name: refresh_token
+        schema:
+          type: string
+        description: The browser sends this HttpOnly cookie after sign-in.
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - Authentication
+      responses:
+        '200':
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: Issues, rotates, or expires the access and refresh cookies.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionDetail'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionDetail'
+          description: Credentials or the refresh token were rejected.
+        '403':
+          description: Missing or invalid CSRF token, or an untrusted request origin.
+  /token/refresh/:
+    post:
+      operationId: token_refresh_create
+      description: |-
+        Validate the refresh token, check account status, and issue new tokens.
+
+        Rejects refresh requests from inactive accounts.
+      summary: Refresh your session
+      parameters:
+      - in: cookie
+        name: refresh_token
+        schema:
+          type: string
+        description: The browser sends this HttpOnly cookie after sign-in.
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Masked token from GET /api/csrf/ with the matching browser cookie.
+      tags:
+      - Authentication
+      responses:
+        '200':
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: Rotates the session cookies on success and expires both
+                on rejection.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionDetail'
+          description: ''
+        '401':
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: Rotates the session cookies on success and expires both
+                on rejection.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionDetail'
+          description: Credentials or the refresh token were rejected.
+        '403':
+          description: Missing or invalid CSRF token, or an untrusted request origin.
 components:
   schemas:
     Account:
@@ -1292,8 +3050,12 @@ components:
           title: Active
           description: Designates whether this user should be treated as active. Unselect
             this instead of deleting accounts.
+        email_is_verified:
+          type: boolean
+          readOnly: true
       required:
       - email
+      - email_is_verified
       - first_name
       - id
       - is_active
@@ -1332,8 +3094,124 @@ components:
       - last_name
       - password
       - phone_number
+    Adjustment:
+      type: object
+      description: Return the stored movement and its original resulting balance.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        variant_id:
+          type: integer
+          readOnly: true
+        created_by_id:
+          type: integer
+          readOnly: true
+        delta:
+          type: integer
+          readOnly: true
+        reason:
+          type: string
+          readOnly: true
+        quantity:
+          type: integer
+          readOnly: true
+        idempotency_key:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - created_by_id
+      - delta
+      - id
+      - idempotency_key
+      - quantity
+      - reason
+      - variant_id
+    AdjustmentRequestRequest:
+      type: object
+      description: Validate a signed adjustment, audit reason, and retry key.
+      properties:
+        delta:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483647
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 255
+        idempotency_key:
+          type: string
+          format: uuid
+      required:
+      - delta
+      - idempotency_key
+      - reason
+    Availability:
+      type: object
+      description: Expose whether an active variant has any stock without exposing
+        its count.
+      properties:
+        variant_id:
+          type: integer
+        in_stock:
+          type: boolean
+      required:
+      - in_stock
+      - variant_id
+    BrowserCsrfToken:
+      type: object
+      properties:
+        csrf_token:
+          type: string
+      required:
+      - csrf_token
+    Cart:
+      type: object
+      description: Represent an absent cart as an empty cart with no assigned ID.
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        state:
+          $ref: '#/components/schemas/StateEnum'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLine'
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - id
+      - lines
+    CartLineWriteRequest:
+      type: object
+      description: Accept the new quantity for the variant in the URL.
+      properties:
+        quantity:
+          type: integer
+          maximum: 10000
+          minimum: 0
+      required:
+      - quantity
     Category:
       type: object
+      description: Expose a category without its internal deletion flag.
       properties:
         id:
           type: integer
@@ -1348,6 +3226,7 @@ components:
       - name
     CategoryRequest:
       type: object
+      description: Expose a category without its internal deletion flag.
       properties:
         name:
           type: string
@@ -1357,6 +3236,342 @@ components:
           type: string
       required:
       - name
+    CheckoutStartRequest:
+      type: object
+      description: Require a client key so starting checkout is safe to retry.
+      properties:
+        idempotency_key:
+          type: string
+          format: uuid
+      required:
+      - idempotency_key
+    Colleague:
+      type: object
+      description: Expose the minimum profile information needed to select a chat
+        partner.
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+      required:
+      - id
+      - name
+    Conversation:
+      type: object
+      description: Show the peer or support label without exposing guest credentials.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        title:
+          type: string
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - kind
+      - title
+      - updated_at
+    CurrencyAmount:
+      type: object
+      description: Keep simulated totals grouped by their stored currency.
+      properties:
+        currency:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,22}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - currency
+    DailyActivity:
+      type: object
+      description: Represent one UTC calendar day in the dashboard activity series.
+      properties:
+        date:
+          type: string
+          format: date
+        orders:
+          type: integer
+        paid:
+          type: integer
+      required:
+      - date
+      - orders
+      - paid
+    Dashboard:
+      type: object
+      description: Document the dashboard aggregates and recent order records.
+      properties:
+        categories:
+          type: integer
+        sizes:
+          type: integer
+        products:
+          type: integer
+        variants:
+          type: integer
+        customers:
+          type: integer
+        orders:
+          type: integer
+        paid_orders:
+          type: integer
+        available_units:
+          type: integer
+        low_stock_variants:
+          type: integer
+        out_of_stock_variants:
+          type: integer
+        simulated_revenue:
+          type: array
+          items:
+            $ref: '#/components/schemas/CurrencyAmount'
+        order_activity:
+          type: array
+          items:
+            $ref: '#/components/schemas/DailyActivity'
+        recent_orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffOrder'
+      required:
+      - available_units
+      - categories
+      - customers
+      - low_stock_variants
+      - order_activity
+      - orders
+      - out_of_stock_variants
+      - paid_orders
+      - products
+      - recent_orders
+      - simulated_revenue
+      - sizes
+      - variants
+    DirectRequest:
+      type: object
+      description: Identify the active administrator selected from the colleague directory.
+      properties:
+        recipient:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+      required:
+      - recipient
+    EmailVerificationConfirmRequest:
+      type: object
+      description: Validate the shape of the identifier and token delivered by email.
+      properties:
+        uid:
+          type: string
+          minLength: 1
+          maxLength: 128
+        token:
+          type: string
+          minLength: 1
+          maxLength: 128
+      required:
+      - token
+      - uid
+    EmailVerificationRequestRequest:
+      type: object
+      description: Accept the email address to verify.
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+      - email
+    KindEnum:
+      enum:
+      - support
+      - direct
+      type: string
+      description: |-
+        * `support` - Support
+        * `direct` - Private chat
+    LoginRequest:
+      type: object
+      description: Authenticate active accounts with verified email addresses.
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - password
+    Message:
+      type: object
+      description: Return the message and whether it belongs to the viewing identity.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        body:
+          type: string
+        sender_name:
+          type: string
+          maxLength: 254
+        mine:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - body
+      - created_at
+      - id
+      - mine
+      - sender_name
+    MockPaymentOutcomeRequest:
+      type: object
+      description: Accept only the simulated outcome, without payment credentials.
+      properties:
+        outcome:
+          $ref: '#/components/schemas/OutcomeEnum'
+      required:
+      - outcome
+    Notification:
+      type: object
+      description: Expose an event with its category, reference data, and personal
+        read state.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          type: string
+          maxLength: 48
+        title:
+          type: string
+          maxLength: 160
+        data: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - created_at
+      - id
+      - kind
+      - title
+    Order:
+      type: object
+      description: Serialize the order state, total, captured lines, and reservation
+        expiry.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        state:
+          $ref: '#/components/schemas/StateEnum'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLine'
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - id
+      - lines
+    OrderHistory:
+      type: object
+      description: Summarize a customer's checkout orders without loading their line
+        items.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        state:
+          $ref: '#/components/schemas/StateEnum'
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - created_at
+      - id
+    OrderLine:
+      type: object
+      description: Expose the line details captured for the cart or frozen order.
+      properties:
+        variant_id:
+          type: integer
+          nullable: true
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        sku:
+          type: string
+          maxLength: 100
+        product_name:
+          type: string
+          maxLength: 200
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - product_name
+      - quantity
+      - sku
+      - unit_price
+      - variant_id
+    OutcomeEnum:
+      enum:
+      - approved
+      - declined
+      type: string
+      description: |-
+        * `approved` - Approved
+        * `declined` - Declined
     PaginatedAccountList:
       type: object
       required:
@@ -1380,7 +3595,34 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Account'
-    PaginatedProductVariantList:
+    PaginatedCategoryList:
+      oneOf:
+      - type: array
+        items:
+          $ref: '#/components/schemas/Category'
+      - type: object
+        required:
+        - count
+        - results
+        properties:
+          count:
+            type: integer
+            example: 123
+          next:
+            type: string
+            nullable: true
+            format: uri
+            example: http://api.example.org/accounts/?page=4
+          previous:
+            type: string
+            nullable: true
+            format: uri
+            example: http://api.example.org/accounts/?page=2
+          results:
+            type: array
+            items:
+              $ref: '#/components/schemas/Category'
+    PaginatedColleagueList:
       type: object
       required:
       - count
@@ -1402,7 +3644,332 @@ components:
         results:
           type: array
           items:
-            $ref: '#/components/schemas/ProductVariant'
+            $ref: '#/components/schemas/Colleague'
+    PaginatedConversationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Conversation'
+    PaginatedMessageList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+    PaginatedNotificationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+    PaginatedOrderHistoryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderHistory'
+    PaginatedProductImageList:
+      oneOf:
+      - type: array
+        items:
+          $ref: '#/components/schemas/ProductImage'
+      - type: object
+        required:
+        - count
+        - results
+        properties:
+          count:
+            type: integer
+            example: 123
+          next:
+            type: string
+            nullable: true
+            format: uri
+            example: http://api.example.org/accounts/?page=4
+          previous:
+            type: string
+            nullable: true
+            format: uri
+            example: http://api.example.org/accounts/?page=2
+          results:
+            type: array
+            items:
+              $ref: '#/components/schemas/ProductImage'
+    PaginatedProductList:
+      oneOf:
+      - type: array
+        items:
+          $ref: '#/components/schemas/Product'
+      - type: object
+        required:
+        - count
+        - results
+        properties:
+          count:
+            type: integer
+            example: 123
+          next:
+            type: string
+            nullable: true
+            format: uri
+            example: http://api.example.org/accounts/?page=4
+          previous:
+            type: string
+            nullable: true
+            format: uri
+            example: http://api.example.org/accounts/?page=2
+          results:
+            type: array
+            items:
+              $ref: '#/components/schemas/Product'
+    PaginatedProductVariantList:
+      oneOf:
+      - type: array
+        items:
+          $ref: '#/components/schemas/ProductVariant'
+      - type: object
+        required:
+        - count
+        - results
+        properties:
+          count:
+            type: integer
+            example: 123
+          next:
+            type: string
+            nullable: true
+            format: uri
+            example: http://api.example.org/accounts/?page=4
+          previous:
+            type: string
+            nullable: true
+            format: uri
+            example: http://api.example.org/accounts/?page=2
+          results:
+            type: array
+            items:
+              $ref: '#/components/schemas/ProductVariant'
+    PaginatedSizeList:
+      oneOf:
+      - type: array
+        items:
+          $ref: '#/components/schemas/Size'
+      - type: object
+        required:
+        - count
+        - results
+        properties:
+          count:
+            type: integer
+            example: 123
+          next:
+            type: string
+            nullable: true
+            format: uri
+            example: http://api.example.org/accounts/?page=4
+          previous:
+            type: string
+            nullable: true
+            format: uri
+            example: http://api.example.org/accounts/?page=2
+          results:
+            type: array
+            items:
+              $ref: '#/components/schemas/Size'
+    PaginatedStaffOrderList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffOrder'
+    PaginatedStaffPaymentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffPayment'
+    PaginatedStaffReceiptList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffReceipt'
+    PaginatedStaffStockList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffStock'
+    PasswordResetConfirmRequest:
+      type: object
+      description: Accept the identifier and token from the email and a replacement
+        password.
+      properties:
+        uid:
+          type: string
+          minLength: 1
+          maxLength: 128
+        token:
+          type: string
+          minLength: 1
+          maxLength: 128
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 4096
+      required:
+      - new_password
+      - token
+      - uid
+    PasswordResetRequestRequest:
+      type: object
+      description: Accept an email address without exposing whether an account owns
+        it.
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+      - email
     PatchedAccountUpdateRequest:
       type: object
       description: Allow PATCH of contact details and activation state on an existing
@@ -1430,6 +3997,7 @@ components:
           type: boolean
     PatchedCategoryRequest:
       type: object
+      description: Expose a category without its internal deletion flag.
       properties:
         name:
           type: string
@@ -1437,8 +4005,23 @@ components:
           maxLength: 100
         description:
           type: string
+    PatchedProductImageRequest:
+      type: object
+      description: Expose gallery metadata and accept validated image uploads.
+      properties:
+        product:
+          type: integer
+        image:
+          type: string
+          format: binary
+        is_primary:
+          type: boolean
+        alt_text:
+          type: string
+          maxLength: 255
     PatchedProductRequest:
       type: object
+      description: Expose a product and its category without internal fields.
       properties:
         category:
           type: integer
@@ -1451,6 +4034,87 @@ components:
           minLength: 1
     PatchedProductVariantRequest:
       type: object
+      description: Expose the SKU, decimal price, and relationships of a variant.
+      properties:
+        product:
+          type: integer
+        size:
+          type: integer
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 100
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+    PatchedSizeRequest:
+      type: object
+      description: Validate the name of a reusable size label.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 20
+    Product:
+      type: object
+      description: Expose a product and its category without internal fields.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        category:
+          type: integer
+        category_name:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        primary_image:
+          allOf:
+          - $ref: '#/components/schemas/ProductImage'
+          nullable: true
+          readOnly: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImage'
+          readOnly: true
+      required:
+      - category
+      - category_name
+      - description
+      - id
+      - images
+      - name
+      - primary_image
+    ProductImage:
+      type: object
+      description: Expose gallery metadata and accept validated image uploads.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        image:
+          type: string
+          format: uri
+        is_primary:
+          type: boolean
+        alt_text:
+          type: string
+          maxLength: 255
+      required:
+      - id
+      - image
+      - product
+    ProductImageRequest:
+      type: object
+      description: Expose gallery metadata and accept validated image uploads.
       properties:
         product:
           type: integer
@@ -1459,37 +4123,15 @@ components:
           format: binary
         is_primary:
           type: boolean
-          default: false
         alt_text:
           type: string
           maxLength: 255
-    PatchedSizeRequest:
-      type: object
-      properties:
-        name:
-          type: string
-          minLength: 1
-          maxLength: 20
-    Product:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        category:
-          type: integer
-        name:
-          type: string
-          maxLength: 200
-        description:
-          type: string
       required:
-      - category
-      - description
-      - id
-      - name
+      - image
+      - product
     ProductRequest:
       type: object
+      description: Expose a product and its category without internal fields.
       properties:
         category:
           type: integer
@@ -1506,52 +4148,127 @@ components:
       - name
     ProductVariant:
       type: object
+      description: Expose the SKU, decimal price, and relationships of a variant.
       properties:
         id:
           type: integer
           readOnly: true
         product:
           type: integer
-        image:
+        product_name:
           type: string
-          format: uri
-        is_primary:
-          type: boolean
-          default: false
-        alt_text:
+          readOnly: true
+        size:
+          type: integer
+        size_name:
           type: string
-          maxLength: 255
+          readOnly: true
+        sku:
+          type: string
+          maxLength: 100
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
       required:
       - id
-      - image
+      - price
       - product
+      - product_name
+      - size
+      - size_name
+      - sku
     ProductVariantRequest:
       type: object
+      description: Expose the SKU, decimal price, and relationships of a variant.
       properties:
         product:
           type: integer
-        image:
+        size:
+          type: integer
+        sku:
           type: string
-          format: binary
-        is_primary:
-          type: boolean
-          default: false
-        alt_text:
+          minLength: 1
+          maxLength: 100
+        price:
           type: string
-          maxLength: 255
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
       required:
-      - image
+      - price
       - product
+      - size
+      - sku
+    Receipt:
+      type: object
+      description: Return immutable receipt details and the corresponding order lines.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_id:
+          type: string
+          format: uuid
+        payment_reference:
+          type: string
+          format: uuid
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+        issued_at:
+          type: string
+          format: date-time
+          readOnly: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLine'
+      required:
+      - currency
+      - id
+      - issued_at
+      - lines
+      - order_id
+      - payment_reference
+      - total
     RoleEnum:
       enum:
       - CUSTOMER
       - ADMINISTRATOR
       type: string
-      description: '* `CUSTOMER` - Customer
-
-        * `ADMINISTRATOR` - Administrator'
+      description: |-
+        * `CUSTOMER` - Customer
+        * `ADMINISTRATOR` - Administrator
+    SendRequest:
+      type: object
+      description: Require a retry identifier and nonempty plain text.
+      properties:
+        client_id:
+          type: string
+          format: uuid
+        body:
+          type: string
+          minLength: 1
+          maxLength: 4000
+      required:
+      - body
+      - client_id
+    SessionDetail:
+      type: object
+      description: Describe a single authentication or account-recovery message.
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
     Size:
       type: object
+      description: Validate the name of a reusable size label.
       properties:
         id:
           type: integer
@@ -1564,6 +4281,7 @@ components:
       - name
     SizeRequest:
       type: object
+      description: Validate the name of a reusable size label.
       properties:
         name:
           type: string
@@ -1571,68 +4289,202 @@ components:
           maxLength: 20
       required:
       - name
-    SessionDetail:
+    StaffOrder:
       type: object
-      description: Describe the message returned by a session operation.
+      description: Add customer identity and receipt availability to the order snapshot.
       properties:
-        detail:
+        id:
           type: string
-      required:
-      - detail
-    LoginRequest:
-      type: object
-      required:
-      - email
-      - password
-      properties:
-        email:
+          format: uuid
+          readOnly: true
+        state:
+          $ref: '#/components/schemas/StateEnum'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLine'
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        customer_email:
           type: string
           format: email
-        password:
+        created_at:
           type: string
-          format: password
-          writeOnly: true
-    PasswordResetRequestRequest:
+          format: date-time
+          readOnly: true
+        receipt_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - created_at
+      - customer_email
+      - id
+      - lines
+    StaffPayment:
       type: object
-      description: Accept an email address without exposing whether an account owns
-        it.
+      description: Expose only fields stored by the local payment simulator.
       properties:
-        email:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_reference:
+          type: string
+          format: uuid
+        outcome:
+          $ref: '#/components/schemas/OutcomeEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - currency
+      - id
+      - order_reference
+      - outcome
+    StaffReceipt:
+      type: object
+      description: Add the customer email so operators can trace a receipt.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_id:
+          type: string
+          format: uuid
+        payment_reference:
+          type: string
+          format: uuid
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+        issued_at:
+          type: string
+          format: date-time
+          readOnly: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLine'
+        customer_email:
           type: string
           format: email
-          minLength: 1
       required:
-      - email
-    PasswordResetConfirmRequest:
+      - currency
+      - customer_email
+      - id
+      - issued_at
+      - lines
+      - order_id
+      - payment_reference
+      - total
+    StaffStock:
       type: object
-      description: Accept the identifier and token from the email and a replacement
-        password.
+      description: Show every active variant including variants with no stock row.
       properties:
-        uid:
+        variant_id:
+          type: integer
+        sku:
           type: string
-          minLength: 1
-          maxLength: 128
-        token:
+        product:
           type: string
-          minLength: 1
-          maxLength: 128
-        new_password:
+        size:
           type: string
-          writeOnly: true
-          minLength: 1
-          maxLength: 4096
+        quantity:
+          type: integer
+        reserved:
+          type: integer
+        available:
+          type: integer
       required:
-      - new_password
-      - token
-      - uid
+      - available
+      - product
+      - quantity
+      - reserved
+      - size
+      - sku
+      - variant_id
+    StateEnum:
+      enum:
+      - cart
+      - pending
+      - paid
+      - declined
+      - cancelled
+      - expired
+      type: string
+      description: |-
+        * `cart` - Cart
+        * `pending` - Pending payment
+        * `paid` - Paid
+        * `declined` - Declined
+        * `cancelled` - Cancelled
+        * `expired` - Expired
+    Stock:
+      type: object
+      description: Expose the exact stock count to an administrator.
+      properties:
+        variant_id:
+          type: integer
+        quantity:
+          type: integer
+          minimum: 0
+      required:
+      - quantity
+      - variant_id
+    Unread:
+      type: object
+      description: Return the total number of unread entries for the calling identity.
+      properties:
+        count:
+          type: integer
+      required:
+      - count
   securitySchemes:
     cookieJWT:
       type: apiKey
       in: cookie
       name: access_token
-    refreshCookie:
-      type: apiKey
-      in: cookie
-      name: refresh_token
-servers:
-- url: /
+tags:
+- name: Authentication
+  description: Sign in, refresh the session, and sign out.
+- name: Email Verification
+- name: Password Recovery
+- name: My Account
+- name: Administrator Accounts
+- name: Customer Accounts
+- name: 'Catalog: Categories'
+- name: 'Catalog: Products'
+- name: 'Catalog: Sizes'
+- name: 'Catalog: Variants'
+- name: 'Inventory: Availability'
+- name: 'Inventory: Stock Management'
+- name: Backoffice
+  description: Administrator metrics and operational collections.
+- name: Cart
+- name: Checkout
+- name: Orders and Receipts

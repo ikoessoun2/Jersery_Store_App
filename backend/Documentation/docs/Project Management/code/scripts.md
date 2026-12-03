@@ -6,10 +6,11 @@ Run Django commands from `backend/` with the virtual environment active.
 | --- | --- |
 | `python manage.py check` | Run Django system checks. |
 | `python manage.py migrate` | Apply database migrations. |
+| `python manage.py seed_superuser` | [Seed the first administrator](../../Getting%20Started/admin.md#seed-the-first-administrator) with a private password prompt. |
 | `python manage.py test --noinput` | Run the backend suite. |
 | `python manage.py runserver` | Start Django's development server. |
 | `python manage.py spectacular --validate` | Generate and validate the OpenAPI schema. |
-| `python manage.py spectacular --file schema.yml` | Generate raw schema output. Use a temporary file when comparing it with the reviewed contract. |
+| `python manage.py spectacular --file schema.yml --validate --fail-on-warn` | Generate and strictly validate the grouped OpenAPI contract. |
 
 ## Build the documentation
 

@@ -1,24 +1,28 @@
 # Catalog and inventory
 
-| Record | How it relates to the catalog |
-| --- | --- |
-| Category | Groups products. The category name is unique. |
-| Product | Belongs to one category and stores a name and description. |
-| Size | A reusable size label with a unique name. |
-| Variant | Associates one product with one size. The database permits one variant per pair and a unique SKU per variant. The variant stores a decimal price. |
-| Product image | Belongs to a product and holds an uploaded file reference, alt text, and primary-image flag. A database constraint permits at most one primary image per product. |
-| Inventory | Tracks quantity for a variant through a one-to-one relation. The quantity defaults to zero. An inventory record protects its variant from deletion. |
+Guests, customers, and administrators can browse categories, products, sizes, and variants. An active administrator access cookie is required for every catalog write. A write without valid authentication returns 401. An authenticated customer receives 403.
 
-## Browsing and writes
+| Collection | Collection methods | Detail methods | Deletion |
+| --- | --- | --- | --- |
+| `/api/categories/` | GET, POST | GET, PUT, PATCH, DELETE | Soft delete. Any associated product blocks deletion. |
+| `/api/products/` | GET, POST | GET, PATCH, DELETE | Soft delete. Public reads also hide its variants. |
+| `/api/sizes/` | GET, POST | GET, PUT, PATCH, DELETE | Physical delete. Variant references block deletion. |
+| `/api/product-variants/` | GET, POST | GET, PUT, PATCH, DELETE | Physical delete. Inventory references block deletion. |
 
-Category, product, size, and variant viewsets are mounted at `/api/` and use `AllowAny` today. Their list actions return JSON arrays. The account-management collections use pagination separately.
+Detail URLs append the numeric ID and a trailing slash. Lists return JSON arrays by default. Pass page or page_size to receive a page envelope. Lists support search. Products can filter by category, and variants by product or size. An empty active product collection returns 404. PATCH preserves omitted fields.
 
-Category and product deletion set a flag. Normal category and product lookups exclude flagged records. The category delete service refuses deletion when products reference it. When the product list has no active products, it returns 404.
+## Catalog rules
 
-## Current API limitations
+A product belongs to one active category when it is created or reassigned. A variant connects an active product with a size and returns `id`, `product`, `size`, `sku`, and `price`. Price is represented as a decimal string in JSON.
 
-- Size DELETE reaches a view whose service call has no matching method. Use size creation and updates through the mounted endpoints.
-- The variant serializer declares image fields. Variant reads with stored records can fail during serialization, and variant create and replace expect fields the serializer does not provide. The database model still stores SKU, size, and price.
-- Product image code and the inventory model are present. The router does not mount image or inventory endpoints.
+The database allows one variant per product-size pair and one variant per SKU. Duplicate SKU or product-size pairs return 409. Invalid references submitted for variants return 400. Missing or hidden records return 404 on detail operations. A protected deletion returns 409 and leaves both records in place. A successful delete returns 204.
 
-See the [Swagger reference](../reference/swagger.html) for mounted methods and their payloads.
+## How writes are handled
+
+All catalog viewsets use the same DRF action and permission pattern. A serializer validates the submitted fields. The resource service enforces rules such as active parent relationships, uniqueness, and protected deletion. Detail writes lock the selected row in a transaction. Category and product relationship checks use row locks to coordinate writes with soft deletion.
+
+## Images and inventory
+
+Images belong to a product and can store alt text. At most one image per product can be primary. Inventory stores one quantity per variant, defaulting to zero, and protects that variant from physical deletion. See [Inventory](inventory.md) for availability and stock adjustments. The router does not mount image endpoints.
+
+See the [Swagger reference](../reference/swagger.html) for request and response schemas.

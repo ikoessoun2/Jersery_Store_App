@@ -8,7 +8,11 @@
 | `apps/home/` | Frontend and docs entry points, login, refresh, logout, and cookie authentication. |
 | `apps/catalog/` | Catalog models, serializers, services, repositories, API routes, and tests. |
 | `apps/users/` | Custom user model, role permissions, administrator and customer management, password recovery, profiles, and tests. |
-| `apps/inventory/` | Variant inventory model and migration. |
+| `apps/backoffice/` | Administrator metrics and searchable operational registers. |
+| `apps/orders/` | Customer cart, frozen order lines, and receipts. |
+| `apps/payments/` | Persisted payment simulator results. |
+| `apps/checkout/` | Workflow coordinator and checkout integration tests. |
+| `apps/inventory/` | Stock and adjustment models, routes, transactional service, and acceptance tests. |
 | `schema.yml` | Checked-in OpenAPI schema. |
 | `Documentation/docs/` | Authoring source for this site. |
 | `Documentation/mkdocs.yml` | Site navigation and theme configuration. |

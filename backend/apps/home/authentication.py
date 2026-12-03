@@ -1,4 +1,4 @@
-
+from django.conf import settings
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from drf_spectacular.extensions import OpenApiAuthenticationExtension
 
@@ -9,7 +9,7 @@ class CookieJWTAuthentication(JWTAuthentication):
     """
 
     def authenticate(self, request):
-        access_token = request.COOKIES.get("access_token")
+        access_token = request.COOKIES.get(settings.AUTH_COOKIE_ACCESS)
 
         if not access_token:
             return None
@@ -32,4 +32,4 @@ class CookieJWTAuthenticationScheme(OpenApiAuthenticationExtension):
 
     def get_security_definition(self, auto_schema):
         """Return the OpenAPI cookie security scheme for the access token."""
-        return {"type": "apiKey", "in": "cookie", "name": "access_token"}
+        return {"type": "apiKey", "in": "cookie", "name": settings.AUTH_COOKIE_ACCESS}

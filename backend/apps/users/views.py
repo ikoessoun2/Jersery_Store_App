@@ -1,10 +1,14 @@
 """Administrator-only API actions for managing accounts by role."""
 
+from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
+from rest_framework.filters import SearchFilter
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from backend.pagination import AdministrativePagination
 
 from .exceptions import InvalidUserData, UserAlreadyExists, UserCreationError
 from .models import User
@@ -43,6 +47,10 @@ class ManagedAccountViewSet(
 
     permission_classes = [IsAdministrator]
     serializer_class = AccountSerializer
+    pagination_class = AdministrativePagination
+    filter_backends = [SearchFilter, DjangoFilterBackend]
+    filterset_fields = ["is_active", "email_is_verified"]
+    search_fields = ["email", "first_name", "last_name", "phone_number"]
     queryset = User.objects.none()
     lookup_value_regex = r"[0-9]+"
     _service = UserService()
@@ -107,7 +115,7 @@ class ManagedAccountViewSet(
         return Response(self.get_serializer(account).data)
 
 
-@extend_schema(tags=["Administrators"])
+@extend_schema(tags=["Administrator Accounts"])
 class AdminUserViewSet(ManagedAccountViewSet):
     """Manage administrator accounts and preserve the administrator creation path."""
 
@@ -118,7 +126,7 @@ class AdminUserViewSet(ManagedAccountViewSet):
         return self._service.create_admin(**details)
 
 
-@extend_schema(tags=["Customers"])
+@extend_schema(tags=["Customer Accounts"])
 class CustomerUserViewSet(ManagedAccountViewSet):
     """Allow administrators to manage customer accounts."""
 
@@ -135,7 +143,7 @@ class OwnProfileView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
-        tags=["Profiles"],
+        tags=["My Account"],
         summary="Read your own profile",
         responses={
             200: AccountSerializer,

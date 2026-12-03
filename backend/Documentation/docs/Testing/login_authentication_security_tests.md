@@ -17,4 +17,4 @@ python manage.py test apps.home.tests --noinput
 ## What the cookie tests establish
 
 - The refresh-cookie path assertion compares the response to `AUTH_COOKIE_REFRESH_PATH`. The setting and the cookie path are currently `/`.
-- The Secure-cookie assertion branches on the active settings module. The default local run checks that `Secure` is false. Login currently sets `Secure` to false in the view, and `prod.py` also sets `AUTH_COOKIE_SECURE` to false.
+- Login and refresh cookies use the environment cookie policy. The default local test run expects Secure to be false. Production settings enable it.

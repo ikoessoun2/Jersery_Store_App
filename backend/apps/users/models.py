@@ -1,11 +1,17 @@
 
-from django.db import models
+"""Define user identity and application roles for the Jersey Store."""
+
 from django.contrib.auth.models import AbstractUser
+from django.db import models
+
 from .managers import CustomUserManager
 
 
 class User(AbstractUser):
+    """Authenticate by email and track verification and activation separately."""
+
     class Role(models.TextChoices):
+        """Define application roles independently of Django staff permissions."""
         CUSTOMER = "CUSTOMER", "Customer"
         ADMINISTRATOR = "ADMINISTRATOR", "Administrator"
 
@@ -22,4 +28,4 @@ class User(AbstractUser):
     objects = CustomUserManager()
 
     USERNAME_FIELD = "email"
-    REQUIRED_FIELDS = ["first_name", "last_name", "phone_number",]
+    REQUIRED_FIELDS = ["first_name", "last_name", "phone_number"]
